@@ -3,8 +3,8 @@
 // 千萬不要把「服務帳戶」的私密金鑰放進來。
 // apiKey 留空時，遊戲不會出現登入畫面。
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyD46kChTx--w1HkGdhWNXYBbgZmNBwCvbo",
+  authDomain: "circle-monster-battle.firebaseapp.com",
+  projectId: "circle-monster-battle",
+  appId: "1:484686151516:web:413d196b195fc234c58b99"
 };
