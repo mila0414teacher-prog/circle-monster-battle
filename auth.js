@@ -84,11 +84,11 @@ function start() {
     const label = `${c} 班 ${n} 號`, still = () => current === id;
     current = id; guesting = false;
     const status = msg => { if (still()) bar(msg ? `${label}（${msg}）` : label, '登出', leave, !!msg); };
-    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星
+    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
     const hooks = {
-      win: (i, stars) => write(() => D.setDoc(ref, { ...base(), done: { [i]: stars } }, { merge: true })),
+      win: entry => write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })),
       clear: () => write(() => D.setDoc(ref, { ...base(), done: {} }))
     };
     let done = local, warn = '';
