@@ -21,10 +21,10 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 
 <main id="home">
 <style>
-.hero{position:relative;overflow:hidden;color:#3d1f47;min-height:min(620px,86vh);display:grid;grid-template-rows:auto auto auto auto 1fr;justify-items:center;text-align:center;padding:36px 16px 0;isolation:isolate}
+.hero{position:relative;overflow:hidden;color:#3d1f47;min-height:min(620px,86vh);display:grid;grid-template-rows:auto auto auto auto auto 1fr;justify-items:center;text-align:center;padding:36px 16px 0;isolation:isolate}
 .hero>svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero h1{font-size:clamp(38px,8vw,64px)}.hero p{margin:10px 0 16px;max-width:30em}
-#parade{display:flex;align-items:end;justify-content:center;width:min(900px,100%);align-self:end;margin-top:14px}
+#parade{grid-row:6;display:flex;align-items:end;justify-content:center;width:min(900px,100%);align-self:end;margin-top:14px}
 #parade svg{flex:1;min-width:0;height:min(34vh,28vw,250px)}#parade svg:nth-child(2){flex:1.4;height:min(44vh,42vw,340px)}
 .world{padding:34px max(4vw,16px) 40px;color:#fff}
 .world>div{max-width:1240px;margin:auto}.world h2{font-size:30px}.world p{margin:4px 0 18px}
@@ -37,7 +37,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 </style>
 <section class="hero"><svg class="bg" id="herobg" preserveAspectRatio="xMidYMax slice"></svg>
 <h1>圓形怪獸討伐記</h1><p>題目裡的圖形都變成怪獸了！看懂圖形、一步一步算對，每解開一題就擊敗一隻。</p>
-<button class="go" id="start">出發</button><p id="prog" style="font-weight:700"></p>
+<button class="go" id="start">出發</button><p id="prog" style="font-weight:700"></p><div id="acct" hidden></div>
 <div id="parade"></div></section>
 <div id="worlds"></div>
 <div class="tools"><button class="lite" id="reset">清除紀錄，重新開始</button></div>
@@ -317,8 +317,10 @@ const heart=on=>`<svg viewBox="0 0 24 22"><path d="M12 21C-4 10 3 0 8 1q3 0 4 4q
 const st=on=>`<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.8-5.700 5.100 1.600 7.500L12 17.600 5.300 21.400l1.600-7.500L1.200 8.800 8.800 8Z" fill="${on?'#f5a623':'none'}" stroke="#b9720a" stroke-width="1.500"/></svg>`;
 
 /* ---------- 狀態 ---------- */
-let done={},mute=false;try{done=JSON.parse(localStorage.getItem('circle-mon')||'{}')||{};mute=localStorage.getItem('circle-mute')=='1'}catch{}
-const save=()=>{try{localStorage.setItem('circle-mon',JSON.stringify(done));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
+/* 每個帳號在這台裝置上各有一份資料；sfx 是帳號代號，訪客為空字串 */
+let sfx='',cloud=null;const pull=k=>{try{return JSON.parse(localStorage.getItem(k+sfx)||'{}')||{}}catch{return{}}};
+let done=pull('circle-mon'),mute=false;try{mute=localStorage.getItem('circle-mute')=='1'}catch{}
+const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
 let S={v:'home',q:0,k:0,hp:5,miss:0,bad:0,buf:'',out:[],ord:null};
 let ac;const beep=(...n)=>{if(mute)return;try{ac=ac||new AudioContext();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 const anim=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
@@ -352,7 +354,7 @@ function good(){const q=Q[S.q],s=q.s[S.k];S.k++;S.bad=0;S.buf='';S.out=[];S.ord=
  else{hud();$('mon').className='dead';beep(523,659,784,1047);S.lock=1;setTimeout(()=>{S.lock=0;if(S.v=='battle'&&S.k>=q.s.length)win()},800)}}
 function oops(t){const s=Q[S.q].s[S.k];S.miss++;S.bad++;S.hp--;beep(200,140);anim($('mon'),'atk');hud();$('figb').innerHTML=fig(Q[S.q].g,s.h);
  if(!s.ok&&S.bad>1)t+=`<br>示範：${s.work}`;msg(t,'b');if(S.hp<1)$('ko').showModal()}
-function win(){const q=Q[S.q],n=S.miss==0?3:S.miss<3?2:1;done[q.i]=Math.max(done[q.i]||0,n);save();hud();$('mon').className='dead';$('figb').innerHTML=fig(q.g);
+function win(){const q=Q[S.q],n=S.miss==0?3:S.miss<3?2:1;done[q.i]=Math.max(done[q.i]||0,n);save();cloud?.win(q.i,done[q.i]);hud();$('mon').className='dead';$('figb').innerHTML=fig(q.g);
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i;
  $('play').hidden=true;$('win').hidden=false;
  $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！不看提示再打一次，可以拿到三顆星。'}</p><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div><div class="row" style="justify-content:center"><button class="go" data-go="${nx}">${nx<0?'看看戰果':'下一隻：'+Q[nx].n}</button><button class="lite" data-go="${q.i}">再打一次</button></div>`;scrollTo(0,0)}
@@ -374,7 +376,7 @@ on('hint',()=>{const s=Q[S.q].s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fi
 on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q)});$('ko').addEventListener('cancel',e=>e.preventDefault());
 on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
-on('reset',()=>$('wipe').showModal());on('wipeok',()=>{done={};save();sheets={};marks={};keep();$('wipe').close();home();scrollTo(0,0)});
+on('reset',()=>$('wipe').showModal());on('wipeok',()=>{done={};save();cloud?.clear();sheets={};marks={};keep();$('wipe').close();home();scrollTo(0,0)});
 document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const s=Q[S.q].s[S.k];if(!s)return;
  if(s.ok){if(/^[1-3]$/.test(e.key))pick(S.ord[e.key-1]);return}
@@ -382,8 +384,8 @@ addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.
 /* ---------- 計算紙：筆畫以向量保存，每題一張 ---------- */
 const pad=$('pad'),pcx=pad.getContext('2d',{desynchronized:true}),rub=$('rub'),R=15;
 let cx=pcx,sheets={},ink='#25122c',tool='pen',cur=null,pid=null,pt='',penOn=false,sc=1,bx={left:0,top:0},sv;
-try{sheets=JSON.parse(localStorage.getItem('circle-pad')||'{}')||{}}catch{}
-let marks={},showM=true;try{marks=JSON.parse(localStorage.getItem('circle-marks4')||'{}')||{}}catch{}
+sheets=pull('circle-pad');
+let marks={},showM=true;marks=pull('circle-marks4');
 /* 紅筆批改：m = {b:[左,上,右,下], k:'no'|'ok', t:短評} */
 function red(){const l=marks[S.q]||[];$('hidem').hidden=!l.length;$('hidem').textContent=showM?'隱藏批改':'顯示批改';const W=pad.clientWidth/sc,HH=pad.clientHeight/sc,busy=l.length&&showM?live(L()).filter(k=>k.c!='e'&&k.p.length).map(k=>bb(k.p)).concat(l.map(m=>m.b.map(Number))):[];
  $('marks').innerHTML=!showM?'':`<g transform="scale(${sc})">${l.map(({b,k,t})=>{const[x,y,X,Y]=b.map(Number);
@@ -396,7 +398,7 @@ function red(){const l=marks[S.q]||[];$('hidem').hidden=!l.length;$('hidem').tex
   return `<path d="M${cx-a*.75} ${cy-c*.72}C${cx-a*.1} ${cy-c*1.35} ${cx+a*1.1} ${cy-c*1.05} ${cx+a} ${cy+c*.1}C${cx+a*.9} ${cy+c*1.3} ${cx-a*.9} ${cy+c*1.25} ${cx-a} ${cy+c*.05}C${cx-a*1.05} ${cy-c*.75} ${cx-a*.35} ${cy-c*1.12} ${cx+a*.25} ${cy-c*1.02}"/><text x="${tx}" y="${ty}">${esc(t)}</text>`}).join('')}</g>`}
 const L=()=>sheets[S.q]||(sheets[S.q]=[]);
 const live=l=>l.slice(l.findLastIndex(k=>k.c=='x')+1);
-const keep=()=>{clearTimeout(sv);try{localStorage.setItem('circle-marks4',JSON.stringify(marks));localStorage.setItem('circle-pad',JSON.stringify(Object.fromEntries(Object.entries(sheets).map(([k,l])=>[k,live(l)]).filter(e=>e[1].length))))}catch{}};
+const keep=()=>{clearTimeout(sv);try{localStorage.setItem('circle-marks4'+sfx,JSON.stringify(marks));localStorage.setItem('circle-pad'+sfx,JSON.stringify(Object.fromEntries(Object.entries(sheets).map(([k,l])=>[k,live(l)]).filter(e=>e[1].length))))}catch{}};
 /* p = [x,y,粗細, x,y,粗細 ...]；i 為剛加入的點，用中點二次曲線把折線變平滑 */
 function seg(k,i){const p=k.p,e=k.c=='e',j=i*3;cx.globalCompositeOperation=e?'destination-out':'source-over';cx.strokeStyle=cx.fillStyle=e?'#000':k.c;cx.lineCap=cx.lineJoin='round';
  if(!i){cx.beginPath();cx.arc(p[0],p[1],p[2]/2,0,7);cx.fill();return}
@@ -625,5 +627,8 @@ $('fml').innerHTML=[['圓周長','直徑 × 3.14（直徑＝半徑 × 2）'],['�
 $('herobg').setAttribute('viewBox','0 0 800 500');$('scbg').setAttribute('viewBox','0 0 800 500');$('herobg').innerHTML=bg(W[0]);
 $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
+/* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
+window.circleGame={get done(){return{...done}},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;done=d||pull('circle-mon');sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=pull('circle-mon');sfx=o;return v}};
+if(!window.claude)import('./auth.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>
