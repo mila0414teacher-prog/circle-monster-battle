@@ -92,7 +92,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #rub{position:absolute;left:0;top:0;border:2px solid #735a78;border-radius:50%;background:#ffffff88;pointer-events:none}
 @media(orientation:landscape) and (min-width:600px){#pw{flex-direction:row}#ref{flex-direction:column;align-items:stretch;width:27%;overflow:auto}#ref .fig{width:100%;max-width:none;height:auto;max-height:48vh}}
 #win{text-align:center}#win #log2{text-align:left;list-style:none;padding:12px 14px;margin:12px 0;background:var(--card);border-radius:16px;border:2px solid var(--line)}#log2 li{padding:3px 0}#log2 em{font-style:normal;color:var(--soft);font-size:15px;display:block}
-#win h2{font-size:32px}#stars svg{width:46px}
+#win h2{font-size:32px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:14px auto 18px}.acts .go{grid-column:1/-1;font-size:22px;line-height:1.25;margin-bottom:5px}.acts small{display:block;font-size:15px;font-weight:500}.acts .lite{padding:10px 8px}#stars svg{width:46px}
 #tip{text-align:left;background:var(--key);border-radius:16px;padding:12px 14px;margin-bottom:16px}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:94vh;overflow:auto;padding:18px}#big{width:min(1000px,96vw)}dialog::backdrop{background:#25122cbb}
 dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{margin:0}#big>div{height:min(76vh,96vw,820px);background:#fffdf8;border-radius:14px;margin-bottom:12px}
@@ -375,9 +375,9 @@ function good(){const q=cq(),s=q.s[S.k];S.k++;S.bad=0;S.buf='';S.out=[];S.ord=nu
 function oops(t){const s=cq().s[S.k];S.miss++;S.bad++;S.hp--;beep(200,140);anim($('mon'),'atk');hud();$('figb').innerHTML=fig(cq(),s.h);
  if(!s.ok&&S.bad>1)t+=`<br>示範：${s.work}`;msg(t,'b');if(S.hp<1)$('ko').showModal()}
 function win(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done[q.i]=Math.max(done[q.i]||0,n);wins[q.i]=(wins[q.i]|0)+1;save();cloud?.win({[q.i]:done[q.i],['c'+q.i]:wins[q.i]})}hud();$('mon').className='dead';$('figb').innerHTML=fig(q);
- const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i;
+ const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
- $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div><div class="row" style="justify-content:center"><button class="go" data-go="${nx}">${nx<0?'看看戰果':'下一隻：'+Q[nx].n}</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div>`;scrollTo(0,0)}
+ $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>26 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
 function key(k){const s=cq().s[S.k];if(S.lock||!s||s.ok||document.querySelector('dialog[open]'))return;
  if(k=='攻擊'){if(!/\d/.test(S.buf))return msg('先輸入你算出來的數字。','b');const v=+S.buf;
   if(Math.abs(v-s.a)<1e-9)return good();anim($('box'),'bad');return oops(s.trap[v]||`還不對。提示：${s.hint}`)}
