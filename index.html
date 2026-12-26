@@ -14,7 +14,7 @@ button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:14px;mi
 button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 .go{background:var(--go);color:#fff;padding:12px 26px;font-size:19px;box-shadow:0 5px 0 #075349}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #075349}
 .lite{background:var(--key);padding:8px 16px}
-.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;font-size:.84em;margin:0 3px}.fr b{font-weight:inherit;padding:0 4px}.fr b+b{border-top:2px solid}.fr #box{margin:3px 0;font-size:22px;min-width:76px}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;font-size:.84em;margin:0 3px}.fr b{font-weight:inherit;padding:0 4px}.fr b+b{border-top:2px solid}.fr .bx{display:block;margin:3px auto;font-size:22px;min-width:58px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -74,9 +74,9 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #stepq{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
 #stepq h3{font-size:18px;line-height:1.4}
 .eq{font-size:22px;font-weight:700;margin-top:8px;line-height:1.9}
-#box{display:inline-block;min-width:92px;min-height:42px;line-height:38px;border:3px solid var(--go);border-radius:10px;text-align:center;padding:0 8px;vertical-align:middle;background:var(--bg)}
-#box:empty::after{content:"?";color:var(--soft)}#box.bad,.opt.bad{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#msg{margin-top:10px;font-size:16px;min-height:0;font-weight:700}#msg.b{color:var(--bad)}#msg.g{color:var(--good)}
+.eq{word-break:keep-all}.bx{display:inline-block;min-width:54px;min-height:44px;line-height:36px;border:3px dashed var(--soft);border-radius:10px;text-align:center;padding:0 6px;margin:3px 1px;vertical-align:middle;background:var(--bg);color:inherit;font:inherit;line-height:36px}
+.bx.ans{min-width:92px}.bx.at{border:3px solid var(--go);box-shadow:0 0 0 3px #0c857744}.bx.yes{border:3px solid var(--good);color:var(--good);background:none}.bx.no{border:3px solid var(--bad);color:var(--bad)}
+.bx.ans:empty::after{content:"?";color:var(--soft)}.bx.bad,.opt.bad{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}#keys button{background:var(--key);font-size:23px;min-height:clamp(46px,6vh,64px);padding:0}
 #keys .go{grid-column:span 2;font-size:20px;background:var(--go)}
 .opts{display:grid;gap:9px;margin-top:10px}.opt{background:var(--key);padding:11px 14px;text-align:left;line-height:1.45}.opt:disabled{opacity:.45;text-decoration:line-through;cursor:default}
@@ -358,7 +358,7 @@ const unpack=o=>{done={};wins={};for(let i=0;i<Q.length;i++){const a=o?.[i]|0,b=
 const stored=()=>pack(pull('circle-mon'),pull('circle-wins'));unpack(stored());
 let mute=false;try{mute=localStorage.getItem('circle-mute')=='1'}catch{}
 const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-wins'+sfx,JSON.stringify(wins));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
-let S={v:'home',q:0,k:0,hp:5,miss:0,bad:0,buf:'',out:[],ord:null};
+let S={v:'home',q:0,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};
 let ac;const beep=(...n)=>{if(mute)return;try{ac=ac||new AudioContext();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 const anim=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
 const next=()=>{for(let i=0;i<Q.length;i++)if(!done[i])return i;return -1};
@@ -370,7 +370,7 @@ function home(){S.v='home';$('home').hidden=false;$('battle').hidden=true;
  $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
  $('worlds').innerHTML=W.map((w,i)=>`<section class="world" style="background:${w.g[i==3?2:1]}"><div><h2>${w.t}</h2><p>${w.p}</p><div class="cells">${w.q.map(q=>`<button class="cell ${done[q.i]?'done':''}" data-q="${q.i}">${mon(q,!done[q.i])}<span>${q.n}</span><small>${done[q.i]?`擊敗 ${wins[q.i]} 次，${done[q.i]} 顆星`:'第 '+(q.i+1)+' 題'}</small></button>`).join('')}</div></div></section>`).join('')}
-function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,buf:'',out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
+function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
 /* ---------- 怪獸現身 ---------- */
 const LORE=[
 '從披薩盒溜出來的一片披薩，走到哪香到哪。最氣別人只看牠圓圓的弧邊。',
@@ -415,9 +415,9 @@ function step(note){hud();const q=cq(),s=q.s[S.k];if(!s)return;
  let b=`<h3>第 ${S.k+1} 步，共 ${q.s.length} 步：${s.q}</h3>`;
  if(s.ok){const o=[[s.ok],...s.bad];if(!S.ord)S.ord=o.map((_,i)=>i).sort(()=>Math.random()-.5);
   b+=`<div class="opts">${S.ord.map(i=>`<button class="opt" data-o="${i}" ${S.out.includes(i)?'disabled':''}>${o[i][0]}</button>`).join('')}</div><div id="msg" role="status"></div>`}
- else b+=`<div class="eq">${s.x.replace('{}',`<span id="box">${S.buf}</span>`)}</div><div id="msg" role="status"></div><div id="keys">${['7','8','9','⌫','清除','4','5','6','0','.','1','2','3','攻擊'].map(k=>`<button data-k="${k}" ${k=='攻擊'?'class="go"':k=='清除'?'style="font-size:17px"':''} ${k=='⌫'?'aria-label="刪除一個數字"':''}>${k}</button>`).join('')}</div>`;
- $('stepq').innerHTML=b;if(note)msg(note,'g')}
-function good(){const q=cq(),s=q.s[S.k];S.k++;S.bad=0;S.buf='';S.out=[];S.ord=null;beep(520,780);
+ else b+=`<div class="eq">${eq(s,(b,i)=>`<button class="bx" data-b="${i}"></button>`)}</div><div id="msg" role="status"></div><div id="keys">${['7','8','9','⌫','清除','4','5','6','0','.','1','2','3','攻擊'].map(k=>`<button data-k="${k}" ${k=='攻擊'?'class="go"':k=='清除'?'style="font-size:17px"':''} ${k=='⌫'?'aria-label="刪除一個數字"':''}>${k}</button>`).join('')}</div>`;
+ $('stepq').innerHTML=b;if(s.x)boxes();if(note)msg(note,'g')}
+function good(){const q=cq(),s=q.s[S.k];S.k++;S.bad=0;S.f=null;S.out=[];S.ord=null;beep(520,780);
  anim($('hero'),'go2');$('pow').textContent=S.k<q.s.length?'命中！':'擊敗！';anim($('pow'),'on');
  if(S.k<q.s.length){anim($('mon'),'hit');step('答對了！'+(s.why||s.work))}
  else{hud();$('mon').className='dead';beep(523,659,784,1047);S.lock=1;setTimeout(()=>{S.lock=0;if(S.v=='battle'&&S.k>=q.s.length)win()},800)}}
@@ -427,11 +427,53 @@ function win(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done[q
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
  $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>26 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
-function key(k){const s=cq().s[S.k];if(S.lock||!s||s.ok||document.querySelector('dialog[open]'))return;
- if(k=='攻擊'){if(!/\d/.test(S.buf))return msg('先輸入你算出來的數字。','b');const v=+S.buf;
-  if(Math.abs(v-s.a)<1e-9)return good();anim($('box'),'bad');return oops(s.trap[v]||`還不對。提示：${s.hint}`)}
- if(k=='⌫')S.buf=S.buf.slice(0,-1);else if(k=='清除')S.buf='';else if(k=='.'){if(!S.buf.includes('.'))S.buf=(S.buf||'0')+'.'}else if(S.buf.length<8)S.buf=S.buf=='0'?k:S.buf+k;
- $('box').textContent=S.buf}
+/* ---------- 算式填空：把算式裡的數字換成空格 ----------
+   只留下 3.14、360、分子的 1 和運算符號。每格 {v 正確的數, l 在等號左邊, ans 答案格}，s.t 是切開的算式 */
+function cloze(s){if(s.B)return s;const x=s.x,e=x.indexOf(' = '),many=(x.match(/×\d/g)||[]).length>1;let p=0;s.B=[];s.t=[];
+ x.replace(/\{\}|\d+(?:\.\d+)?/g,(t,i)=>{const a=x.slice(0,i),z=x.slice(i+t.length),bot=a.endsWith('</b><b>');
+  if(t!='{}'&&((t=='3.14'&&a.endsWith('× '))||(bot&&t=='360')||(a.endsWith('<b>')&&!bot&&t=='1')||(many&&bot)))return t;
+  s.t.push(x.slice(p,i));p=i+t.length;s.B.push(t=='{}'?{v:s.a,ans:1}:{v:+t,l:i<e,bot,top:a.endsWith('<b>')&&!bot});return t});
+ s.t.push(x.slice(p));return s}
+const eq=(s,f)=>{cloze(s);return s.t.map((t,i)=>t+(s.B[i]?f(s.B[i],i):'')).join('')};
+const seen=s=>eq(s,(b,i)=>S.f?.[i]||'□'); // 計算紙上只顯示學生已經填的
+const left=s=>s.B.flatMap((b,i)=>b.ans||S.ok[i]?[]:[i]); // 算式還沒對的格子
+function boxes(){const s=cloze(cq().s[S.k]);if(!S.f){S.f=s.B.map(()=>'');S.ok=[];S.no=[];S.at=0}
+ const L=left(s),go=document.querySelector('[data-k="攻擊"]');
+ document.querySelectorAll('.bx').forEach((e,i)=>{e.textContent=S.f[i];e.className='bx'+(s.B[i].ans?' ans':'')+(S.ok[i]?' yes':S.no[i]?' no':'')+(i==S.at?' at':'');e.disabled=!!S.ok[i];e.setAttribute('aria-label',(s.B[i].ans?'答案':`第 ${i+1} 格`)+'：'+(S.f[i]||'空白'))});
+ go.textContent=!L.length?'攻擊':L.some(i=>(!S.f[i]||S.no[i])&&i!=S.at)?'下一格':'檢查算式'}
+/* 學生填的 g 換個順序（例如 2 × 12 寫成 12 × 2）也算對：找出數字相同、算出來也相同的排法 */
+function match(s,g){const I=s.B.flatMap((b,i)=>b.l?[i]:[]),V=I.map(i=>s.B[i].v),val=v=>{try{return calc(plain(eq(s,(b,i)=>I.includes(i)?v[I.indexOf(i)]:b.v)).split(' = ')[0])}catch{return NaN}};
+ if(!I.length)return{I,best:[],same:false};const goal=val(V),same=Math.abs(val(I.map(i=>g[i]))-goal)<1e-9;let best=V,n=-1;const tried={};
+ const go=(p,rest)=>{if(!rest.length){const k=p.join();if(tried[k])return;tried[k]=1;const m=p.filter((v,j)=>v==g[I[j]]).length;if(m>n&&Math.abs(val(p)-goal)<1e-9){n=m;best=p}return}
+  const j=p.length;rest.forEach((v,q)=>{if(rest.indexOf(v)==q&&!(S.ok[I[j]]&&v!=g[I[j]]))go([...p,v],rest.filter((_,z)=>z!=q))})};go([],V);return{I,best,same}}
+function eqHint(s,i,g){const b=s.B[i],area=/平方/.test(s.x),l=plain(s.x);
+ if(s.n=='幾分之幾圓')return b.l?'分子填扇形的圓心角度數。':'分子和分母要同除以一樣的數，約到最簡分數。';
+ if(s.n=='數一數')return '分母是整個圓平分成幾份。';
+ if(b.bot||b.top)return '這個分數是「幾分之幾圓」：分母是整個圓平分成幾份，分子是占了幾份。';
+ if(area&&/^\(?(\d+) ?× ?\1.*× 3\.14/.test(l))return(g==2*b.v?'這是直徑喔。':'')+'圓面積＝半徑 × 半徑 × 3.14，找找看半徑是多少。';
+ if(!area&&/^\d+ × 2 × 3\.14/.test(l))return i<2?'圓周長＝半徑 × 2 × 3.14，找找看半徑是多少。':'數數看有幾個一樣的弧。';
+ if(!area&&/^\d+ × 3\.14/.test(l))return '圓周長＝直徑 × 3.14，找找看直徑是多少。';
+ return '看看題目和圖上的數字，或前面幾步算出來的答案。'}
+/* 檢查算式：填錯不扣愛心，但會影響三顆星；算出來一樣、只是數字不同時只提醒 */
+function checkEq(s,L){const g=S.f.map(Number),{I,best,same}=match(s,g),right=i=>{const j=I.indexOf(i);return j<0?g[i]==s.B[i].v:g[i]==best[j]};
+ S.no=[];const W=L.filter(i=>{const y=right(i);if(y)S.ok[i]=1;else S.no[i]=1;return !y});if(!W.length)return true;
+ S.at=W[0];boxes();W.forEach(i=>anim(document.querySelector(`[data-b="${i}"]`),'bad'));const b=s.B[W[0]];
+ if(b.l&&same)return msg('算出來雖然一樣，但請填這一題的數字：'+eqHint(s,W[0],0),'b');
+ if(s.n=='幾分之幾圓'&&!b.l&&g[W[0]]%b.v==0&&g[W[0]])return msg('還可以再約分，約到最簡分數。','b');
+ S.miss++;S.bq=(S.bq|0)+1;beep(240,200);$('figb').innerHTML=fig(cq(),s.h);
+ msg(`紅色的格子不對。${eqHint(s,W[0],g[W[0]])}`+(S.bq>1?`<br>示範：${eq(s,b=>b.ans?'□':Z(b.v))}`:''),'b')}
+function key(k){const s=cq().s[S.k];if(S.lock||!s||s.ok||document.querySelector('dialog[open]'))return;cloze(s);const A=s.B.findIndex(b=>b.ans);
+ if(k=='攻擊'){const L=left(s);
+  if(L.length){if(L.includes(S.at)&&!/\d/.test(S.f[S.at]))return msg('先填這一格的數字。','b');
+   if(S.no[S.at]&&L.includes(S.at))return msg('先改掉這一格的數字。','b');
+   const e=L.filter(i=>S.no[i]||!/\d/.test(S.f[i]));if(e.length){S.at=e.find(i=>i>S.at)??e[0];return boxes()}
+   if(!checkEq(s,L))return;S.at=A;S.bq=0;boxes();if(!/\d/.test(S.f[A])){beep(440,560);return msg('算式正確！再把答案算出來。','g')}}
+  if(!/\d/.test(S.f[A]))return msg('先輸入你算出來的數字。','b');const v=+S.f[A];
+  if(Math.abs(v-s.a)<1e-9)return good();S.no[A]=1;boxes();anim(document.querySelector('.bx.ans'),'bad');return oops(s.trap[v]||`還不對。提示：${s.hint}`)}
+ let t=S.no[S.at]&&k!='⌫'?'':S.f[S.at];S.no[S.at]=0; // 填錯的格子，再輸入時從頭開始
+ if(k=='⌫')t=t.slice(0,-1);else if(k=='清除')t='';else if(k=='.'){if(!t.includes('.'))t=(t||'0')+'.'}else if(t.length<8)t=t=='0'?k:t+k;
+ S.f[S.at]=t;boxes()}
+function hop(i){if(S.lock||!S.f||S.ok[i]||S.f[i]==null)return;S.at=i;boxes()}
 function pick(i){const s=cq().s[S.k];if(S.lock||!s||!s.ok||S.out.includes(i)||document.querySelector('dialog[open]'))return;if(!i)return good();
  S.out.push(i);const b=document.querySelector(`[data-o="${i}"]`);b.disabled=true;anim(b,'bad');oops(s.bad[i-1][1])}
 
@@ -440,9 +482,9 @@ const on=(i,f)=>$(i).addEventListener('click',f);
 on('ingo',()=>{if(Date.now()-introT>400)$('intro').close()}); // 避免連點地圖時直接跳過
 on('start',()=>{const i=next();fight(i<0?Q.reduce((a,q)=>wins[q.i]<wins[a]?q.i:a,0):i)});on('back',()=>{home();scrollTo(0,0)});
 on('worlds',e=>{const b=e.target.closest('[data-q]');if(b)fight(+b.dataset.q)});
-on('stepq',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?key(b.dataset.k):pick(+b.dataset.o)});
+on('stepq',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?key(b.dataset.k):b.dataset.b?hop(+b.dataset.b):pick(+b.dataset.o)});
 on('win',e=>{const b=e.target.closest('[data-go]');if(b){const i=+b.dataset.go;if(i<0){home();scrollTo(0,0)}else fight(i)}});
-on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(cq(),s.h);msg('提示：'+(s.hint||'沿著紅色標示看看圖，想想哪些部分真的屬於題目問的。'),'g')});
+on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(cq(),s.h);const L=s.x&&S.f?left(s):[];msg('提示：'+((L.length?eqHint(s,L.find(i=>!S.f[i]||S.no[i])??L[0],0):s.hint)||'沿著紅色標示看看圖，想想哪些部分真的屬於題目問的。'),'g')});
 on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q,1)});$('ko').addEventListener('cancel',e=>e.preventDefault());
 on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
@@ -450,7 +492,7 @@ on('reset',()=>$('wipe').showModal());on('wipeok',()=>{done={};wins={};save();cl
 document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const s=cq().s[S.k];if(!s)return;
  if(s.ok){if(/^[1-3]$/.test(e.key))pick(S.ord[e.key-1]);return}
- if(/^[\d.]$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('⌫');else if(e.key=='Enter'&&(e.target==document.body||e.target.dataset.k)){e.preventDefault();key('攻擊')}});
+ if(/^[\d.]$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('⌫');else if(S.f&&/^Arrow(Left|Right)$/.test(e.key)){const d=e.key=='ArrowLeft'?-1:1;let i=S.at+d;while(S.ok[i])i+=d;hop(i)}else if(e.key=='Enter'&&(e.target==document.body||e.target.dataset.k||e.target.dataset.b)){e.preventDefault();key('攻擊')}});
 /* ---------- 計算紙：筆畫以向量保存，每題一張 ---------- */
 const pad=$('pad'),pcx=pad.getContext('2d',{desynchronized:true}),rub=$('rub'),R=15;
 let cx=pcx,sheets={},ink='#25122c',tool='pen',cur=null,pid=null,pt='',penOn=false,finger=null,sc=1,bx={left:0,top:0},sv;
@@ -696,7 +738,7 @@ const undo=()=>{lift();L().pop();paint();keep()};on('undo',undo);
 on('clr',()=>{lift();if(live(L()).length){L().push({c:'x',p:[]});delete marks[pk()];$('chk').hidden=true;paint();red();keep()}});
 on('refb',()=>{const h=$('ref').hidden=!$('ref').hidden;$('refb').setAttribute('aria-pressed',!h)});
 on('padb',()=>{const q=cq(),s=q.s[S.k];if(!s||S.lock)return;penOn=false;
- $('ref').innerHTML=fig(q,S.bad?s.h:'')+`<div><b>第 ${S.k+1} 步：${s.q}</b>${s.x?`<div class="eq">${s.x.replace('{}','□')}</div>`:''}</div>`;$('chk').hidden=true;$('paper').showModal();tb();fit()});
+ $('ref').innerHTML=fig(q,S.bad?s.h:'')+`<div><b>第 ${S.k+1} 步：${s.q}</b>${s.x?`<div class="eq">${seen(s)}</div>`:''}</div>`;$('chk').hidden=true;$('paper').showModal();tb();fit()});
 on('pdone',()=>$('paper').close());$('paper').addEventListener('close',()=>{lift();keep();ctl?.abort()});
 $('paper').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();undo()}});
 const pro=new ResizeObserver(fit);pro.observe($('sheet'));addEventListener('pagehide',keep);
