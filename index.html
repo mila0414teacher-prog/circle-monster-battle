@@ -87,7 +87,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #pw{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}#ref{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.4}#ref .fig{height:clamp(96px,19vh,190px);width:auto;max-width:46%;flex:none;background:#fffdf8;border-radius:12px}#ref .eq{font-size:19px;margin:0;line-height:1.7}
 #sheet{flex:1;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#fffefa linear-gradient(#d5e6ea 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#d5e6ea 1px,transparent 1px),linear-gradient(90deg,#d5e6ea 1px,transparent 1px);background-size:28px 28px;border:2px solid var(--line)}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#paper,#pad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#tb #check{background:#f5b83d;color:#35173f}#chk{position:absolute;left:8px;right:8px;bottom:8px;max-height:42%;overflow:auto;background:var(--card);color:var(--ink);border:3px solid #f5b83d;border-radius:16px;padding:10px 14px;font-size:16px;line-height:1.5;touch-action:pan-y}#chk h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}#chk h3 button{background:var(--key);padding:0 14px;font-size:15px;flex:none}#chk ul{list-style:none;margin:6px 0 0;padding:0}#chk li{padding:6px 0;border-top:1px solid var(--line)}#chk .no{color:var(--bad);font-weight:700}#chk .ya{color:var(--good);font-weight:700}#chk small{font-size:14px;color:var(--soft)}
+#touchb.no{animation:sh .35s}#tb #check{background:#f5b83d;color:#35173f}#chk{position:absolute;left:8px;right:8px;bottom:8px;max-height:42%;overflow:auto;background:var(--card);color:var(--ink);border:3px solid #f5b83d;border-radius:16px;padding:10px 14px;font-size:16px;line-height:1.5;touch-action:pan-y}#chk h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}#chk h3 button{background:var(--key);padding:0 14px;font-size:15px;flex:none}#chk ul{list-style:none;margin:6px 0 0;padding:0}#chk li{padding:6px 0;border-top:1px solid var(--line)}#chk .no{color:var(--bad);font-weight:700}#chk .ya{color:var(--good);font-weight:700}#chk small{font-size:14px;color:var(--soft)}
 #chk.up{bottom:auto;top:8px}#marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#marks path{fill:none;stroke:#e0142c;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}#marks text{font:900 17px "Chiron GoRound TC","PingFang TC","Noto Sans CJK TC",sans-serif;fill:#e0142c;stroke:#fffefa;stroke-width:5px;paint-order:stroke}
 #rub{position:absolute;left:0;top:0;border:2px solid #735a78;border-radius:50%;background:#ffffff88;pointer-events:none}
 @media(orientation:landscape) and (min-width:600px){#pw{flex-direction:row}#ref{flex-direction:column;align-items:stretch;width:27%;overflow:auto}#ref .fig{width:100%;max-width:none;height:auto;max-height:48vh}}
@@ -113,7 +113,7 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 </main>
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
 <dialog id="big"><div></div><button class="go" data-x>關閉</button></dialog>
-<dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
+<dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
 <dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
 <dialog id="wipe"><h2>要清除所有紀錄嗎？</h2><p style="margin:10px 0 18px">擊敗的怪獸、次數、星星和計算紙上的算式都會清掉。</p><div class="row"><button class="go" id="wipeok">清除</button><button class="lite" data-x>取消</button></div></dialog>
 
@@ -403,7 +403,7 @@ addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.
  if(/^[\d.]$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('⌫');else if(e.key=='Enter'&&(e.target==document.body||e.target.dataset.k)){e.preventDefault();key('攻擊')}});
 /* ---------- 計算紙：筆畫以向量保存，每題一張 ---------- */
 const pad=$('pad'),pcx=pad.getContext('2d',{desynchronized:true}),rub=$('rub'),R=15;
-let cx=pcx,sheets={},ink='#25122c',tool='pen',cur=null,pid=null,pt='',penOn=false,sc=1,bx={left:0,top:0},sv;
+let cx=pcx,sheets={},ink='#25122c',tool='pen',cur=null,pid=null,pt='',penOn=false,finger=null,sc=1,bx={left:0,top:0},sv;
 sheets=pull('circle-pad');
 let marks={},showM=true;marks=pull('circle-marks4');
 /* 紅筆批改：m = {b:[左,上,右,下], k:'no'|'ok', t:短評} */
@@ -434,11 +434,15 @@ function add(e){const x=(e.clientX-bx.left)/sc,y=(e.clientY-bx.top)/sc,p=cur.p,n
  let w=cur.c=='e'?R*2/sc:e.pointerType=='pen'&&e.pressure?1.6+e.pressure*3.2:3;if(n&&cur.c!='e')w=p[n-1]*.6+w*.4;
  p.push(+x.toFixed(1),+y.toFixed(1),+w.toFixed(1));seg(cur,n/3)}
 const ring=e=>{const o=(cur?cur.c=='e':tool=='era');rub.hidden=!o;if(o){rub.style.width=rub.style.height=R*2+'px';rub.style.transform=`translate(${e.clientX-bx.left-R}px,${e.clientY-bx.top-R}px)`}};
+try{const f=localStorage.getItem('circle-finger');finger=f==null?null:f=='1'}catch{}
+const byFinger=()=>finger??!penOn;
+const touchUI=()=>{const f=byFinger();$('touchb').textContent='手指書寫：'+(f?'開':'關');$('touchb').setAttribute('aria-pressed',f)};
+on('touchb',()=>{finger=!byFinger();touchUI();try{localStorage.setItem('circle-finger',finger?'1':'0')}catch{}});
 function lift(){if(!cur)return;tail(cur);
  if(cur.c=='e'&&marks[pk()]){const p=cur.p;marks[pk()]=marks[pk()].filter(({b})=>{for(let i=0;i<p.length;i+=3)if(p[i]>b[0]-R&&p[i]<b[2]+R&&p[i+1]>b[1]-R&&p[i+1]<b[3]+R)return false;return true});red()}cur=null;pid=null;clearTimeout(sv);sv=setTimeout(keep,400)}
 pad.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType=='mouse'&&e.button)return;
- if(e.pointerType=='pen'){penOn=true;if(cur&&pt=='touch'){L().pop();cur=null;paint()}}
- else if(e.pointerType=='touch'&&penOn)return;
+ if(e.pointerType=='pen'){penOn=true;touchUI();if(cur&&pt=='touch'){L().pop();cur=null;paint()}}
+ else if(e.pointerType=='touch'&&!byFinger()){anim($('touchb'),'no');return}
  if(cur)return;const b=pad.getBoundingClientRect();bx={left:b.left,top:b.top};pid=e.pointerId;pt=e.pointerType;try{pad.setPointerCapture(pid)}catch{}
  cur={c:tool=='era'||e.buttons&32?'e':ink,p:[]};L().push(cur);add(e);ring(e)});
 pad.addEventListener('pointermove',e=>{if(!cur){if(e.pointerType!='touch'){const b=pad.getBoundingClientRect();bx={left:b.left,top:b.top};ring(e)}return}
@@ -446,7 +450,8 @@ pad.addEventListener('pointermove',e=>{if(!cur){if(e.pointerType!='touch'){const
 for(const t of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(t,e=>{if(e.pointerId!=pid)return;if(cur&&t=='pointerup')add(e);lift();if(e.pointerType=='touch')rub.hidden=true});
 pad.addEventListener('pointerleave',()=>{if(!cur)rub.hidden=true});
 for(const t of['touchstart','touchmove'])pad.addEventListener(t,e=>e.preventDefault(),{passive:false});
-const tb=()=>{$('pen').setAttribute('aria-pressed',tool=='pen');$('era').setAttribute('aria-pressed',tool=='era');document.querySelectorAll('.ink').forEach(b=>b.setAttribute('aria-pressed',tool=='pen'&&b.dataset.ink==ink));if(tool=='pen')rub.hidden=true};
+/* 手指書寫開關：finger 為 null 時自動（用過觸控筆就關），按過開關後照使用者的選擇並記住 */
+const tb=()=>{touchUI();$('pen').setAttribute('aria-pressed',tool=='pen');$('era').setAttribute('aria-pressed',tool=='era');document.querySelectorAll('.ink').forEach(b=>b.setAttribute('aria-pressed',tool=='pen'&&b.dataset.ink==ink));if(tool=='pen')rub.hidden=true};
 on('pen',()=>{tool='pen';tb()});on('era',()=>{tool='era';tb()});
 document.querySelectorAll('.ink').forEach(b=>b.addEventListener('click',()=>{ink=b.dataset.ink;tool='pen';tb()}));
 /* ---------- 檢查：Claude 讀手寫，頁面自己重算等號兩邊 ---------- */
