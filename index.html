@@ -54,14 +54,11 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #hp{display:flex;gap:3px;margin-top:5px}#hp i{height:9px;flex:1;border-radius:5px;background:#d93a3f;transition:.4s}#hp i.off{background:#dcc9c4}
 #mon{height:var(--h);display:grid;place-items:end center;animation:bob 2.4s ease-in-out infinite}#mon svg{height:var(--h);width:100%}
 #hero{order:-1;height:calc(var(--h)*.72);width:auto;align-self:end}
-#mon.hit{animation:hit .5s}#mon.dead{animation:dead .8s forwards}#mon.atk{animation:atk .5s}#hero.go2{animation:lunge .45s}
-#pow{position:absolute;left:45%;top:34%;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:7px #d93a3f;paint-order:stroke fill;opacity:0;pointer-events:none;white-space:nowrap}#pow.on{animation:pow .8s}
+/* 攻擊特效在 script 的「戰鬥動畫」；戰鬥時把捲走的怪獸列拉回畫面 */
+#mon.dead{opacity:0}#mon,#hero{position:relative;z-index:1}#hero{transform-origin:50% 60%;overflow:visible}#mon{transform-origin:50% 80%}#scene{transition:top .18s}#scene.act{top:0}
+#fx{position:absolute;inset:0;z-index:3;pointer-events:none}.bit{position:absolute;width:0;height:0;display:grid;grid-template:0/0;place-items:center;opacity:0}.bit>*{flex:none;overflow:visible}
+.bit b{white-space:nowrap;font-weight:900;color:#fff;-webkit-text-stroke:7px #d93a3f;paint-order:stroke fill}.bit b.num{-webkit-text-stroke-color:#0c5a7d}.bit b.gold{-webkit-text-stroke-color:#b45309}
 @keyframes bob{50%{transform:translateY(-6px)}}
-@keyframes hit{25%{transform:translateX(16px) rotate(8deg) scale(.9)}60%{transform:translateX(-8px)}}
-@keyframes atk{40%{transform:translate(-14px,10px) scale(1.18)}}
-@keyframes dead{40%{transform:scale(1.15) rotate(-8deg);opacity:1}to{transform:scale(.1) rotate(200deg);opacity:0}}
-@keyframes lunge{50%{transform:translate(34px,-22px) rotate(18deg)}}
-@keyframes pow{20%{opacity:1;transform:scale(1.2)}to{opacity:0;transform:translateY(-34px)}}
 #figb{background:#fffdf8;color:#35173f;border-radius:16px;padding:6px;width:100%;display:block;box-shadow:0 4px 0 #3d1f4755}
 #figb svg{width:100%;height:auto;max-height:35vh;display:block}#big svg{width:100%;height:100%;display:block}
 .fig text{font:900 18px "Chiron GoRound TC","PingFang TC","Noto Sans CJK TC",sans-serif;fill:#25122c;text-anchor:middle;dominant-baseline:central;stroke:#fffdf8;stroke-width:5px;paint-order:stroke}
@@ -117,9 +114,9 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 </style>
 <div class="bar"><button id="back">地圖</button><button id="scroll">公式</button><button id="snd">音效：開</button><span id="hearts" role="img"></span></div>
 <section id="scene"><svg class="bg" id="scbg" preserveAspectRatio="xMidYMax slice"></svg>
-<div id="foe"><h2><span id="name"></span><div id="hp"></div></h2><div id="mon"></div>
+<div id="fx" aria-hidden="true"></div><div id="foe"><h2><span id="name"></span><div id="hp"></div></h2><div id="mon"></div>
 <svg id="hero" viewBox="0 0 60 92" aria-hidden="true"><path d="M30 26L14 88M30 26L46 84" stroke="#0c8577" stroke-width="8" stroke-linecap="round"/><path d="M14 88l-2 4M46 84l3 7" stroke="#35173f" stroke-width="4"/><path d="M19 62Q30 70 40 60" stroke="#fff6ea" stroke-width="4" fill="none"/><rect x="26" y="0" width="8" height="12" rx="3" fill="#35173f"/><circle cx="30" cy="24" r="16" fill="#12b5a6"/><path d="M30 8a16 16 0 0 1 0 32a22 22 0 0 0 0-32" fill="#0c8577"/><circle cx="25" cy="23" r="3" fill="#35173f"/><circle cx="35" cy="23" r="3" fill="#35173f"/><path d="M25 30q5 5 10 0" stroke="#35173f" stroke-width="2.5" fill="none"/></svg>
-<b id="pow"></b></div>
+</div>
 <div id="figw"><button id="figb" aria-label="放大題目圖形"></button></div></section>
 <section id="panel">
 <div id="play"><p id="ask"></p><ul id="log"></ul><div id="stepq"></div>
@@ -369,7 +366,7 @@ const next=()=>{for(let i=0;i<Q.length;i++)if(!done[i])return i;return -1};
 const fill=(s,v)=>s.x.replace('{}',`<b>${v}</b>`);
 const line=s=>`<em>${s.n}</em><span>${s.ok||fill(s,s.a)}</span>`;
 
-function home(){S.v='home';$('home').hidden=false;$('battle').hidden=true;
+function home(){S.v='home';fxStop();$('home').hidden=false;$('battle').hidden=true;
  const n=Object.keys(done).length,s=Object.values(done).reduce((a,b)=>a+b,0),i=next();
  $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
@@ -409,7 +406,7 @@ function intro(){const q=cq();$('inbg').innerHTML=bg(W[q.w]);$('indark').innerHT
  introT=Date.now();$('intro').showModal();beep(130,110);clearTimeout(introS);introS=setTimeout(()=>{if($('intro').open)beep(196,262,392)},1150)}
 function show(){const q=cq();$('home').hidden=true;$('battle').hidden=false;
  $('scbg').innerHTML=bg(W[q.w]);$('name').textContent=q.n;$('mon').className='';$('mon').innerHTML=mon(q);
- $('ask').innerHTML=`第 ${q.i+1} 題${S.n?`・第 ${S.n+1} 次挑戰，數字換新了`:''}　${q.a}`;$('win').hidden=true;$('play').hidden=false;$('pow').className='';step();if(S.k>=q.s.length)win()}
+ $('ask').innerHTML=`第 ${q.i+1} 題${S.n?`・第 ${S.n+1} 次挑戰，數字換新了`:''}　${q.a}`;$('win').hidden=true;$('play').hidden=false;fxStop();step();if(S.k>=q.s.length)win()}
 function hud(){const q=cq();$('hp').innerHTML=q.s.map((_,i)=>`<i class="${i>=q.s.length-S.k?'off':''}"></i>`).join('');
  $('hearts').innerHTML=[0,1,2,3,4].map(i=>heart(i<S.hp)).join('');$('hearts').setAttribute('aria-label',`剩下 ${S.hp} 顆愛心`)}
 function msg(t,c){const m=$('msg');if(m){m.innerHTML=t;m.className=c}}
@@ -421,13 +418,79 @@ function step(note){hud();const q=cq(),s=q.s[S.k];if(!s)return;
   b+=`<div class="opts">${S.ord.map(i=>`<button class="opt" data-o="${i}" ${S.out.includes(i)?'disabled':''}>${o[i][0]}</button>`).join('')}</div><div id="msg" role="status"></div>`}
  else b+=`<div class="eq">${eq(s,(b,i)=>`<button class="bx" data-b="${i}"></button>`)}</div><div id="msg" role="status"></div><div id="keys">${['7','8','9','⌫','清除','4','5','6','0','.','1','2','3','攻擊'].map(k=>`<button data-k="${k}" ${k=='攻擊'?'class="go"':k=='清除'?'style="font-size:17px"':''} ${k=='⌫'?'aria-label="刪除一個數字"':''}>${k}</button>`).join('')}</div>`;
  $('stepq').innerHTML=b;if(s.x)boxes();if(note)msg(note,'g')}
-function good(){const q=cq(),s=q.s[S.k];S.k++;S.bad=0;S.f=null;S.out=[];S.ord=null;beep(520,780);
- anim($('hero'),'go2');$('pow').textContent=S.k<q.s.length?'命中！':'擊敗！';anim($('pow'),'on');
- if(S.k<q.s.length){anim($('mon'),'hit');step('答對了！'+(s.why||s.work))}
- else{hud();$('mon').className='dead';beep(523,659,784,1047);S.lock=1;setTimeout(()=>{S.lock=0;if(S.v=='battle'&&S.k>=q.s.length)win()},800)}}
-function oops(t){const s=cq().s[S.k];S.miss++;S.bad++;S.hp--;beep(200,140);anim($('mon'),'atk');hud();$('figb').innerHTML=fig(cq(),s.h);
- if(!s.ok&&S.bad>1)t+=`<br>示範：${s.work}`;msg(t,'b');if(S.hp<1)$('ko').showModal()}
-function win(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done[q.i]=Math.max(done[q.i]||0,n);wins[q.i]=(wins[q.i]|0)+1;save();cloud?.win({[q.i]:done[q.i],['c'+q.i]:wins[q.i]})}hud();$('mon').className='dead';$('figb').innerHTML=fig(q);
+/* ---------- 戰鬥動畫 ----------
+   都用 Web Animations 依實際位置計算，手機直立、橫放都適用；不擋操作，連續答題時舊的會先收掉 */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let FX=[],FT=[];
+function fxStop(){FX.forEach(a=>a.cancel());FT.forEach(clearTimeout);FX=[];FT=[];$('fx').innerHTML='';$('scene').classList.remove('act')}
+const later=(ms,f)=>FT.push(setTimeout(f,ms));
+const mv=(e,k,ms,{easing='ease-in-out',...o}={})=>{const a=e.animate(k.map(f=>({easing,...f})),{duration:ms,...o});FX.push(a);return a};
+const tf=(x,y,r=0,a=1,b=a)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${a},${b})`;
+function bit(html,x,y,k,ms,delay=0,o){const e=document.createElement('div');e.className='bit';e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=html;$('fx').append(e);mv(e,k,ms,{delay,fill:'forwards',easing:'ease-out',...o}).onfinish=()=>e.remove()}
+/* 開始一段動畫：回傳圓規、怪獸的中心和大小；act 會把捲走的怪獸列拉回來 */
+function stage(ms){fxStop();const R=$('scene').getBoundingClientRect(),c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2-R.left,r.top+r.height/2-R.top,r.height]},[hx,hy]=c($('hero')),[mx,my,z]=c($('mon'));
+ if(ms){$('scene').classList.add('act');later(ms,()=>$('scene').classList.remove('act'))}return{hx,hy,mx,my,z,dx:mx-hx,dy:my-hy}}
+const wedge=(z,c)=>`<svg width="${z}" height="${z}" viewBox="-32 -32 64 64"><path d="M-20 20V-26A46 46 0 0 1 26 20Z" fill="${c}" stroke="#35173f" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const burst=(z,c)=>`<svg width="${z}" height="${z}" viewBox="-50 -50 100 100"><path d="${Array.from({length:20},(_,i)=>{const r=i%2?25:i%4?38:48,a=i*Math.PI/10;return(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${c}" stroke="#35173f" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const ball=(z,c)=>`<svg width="${z}" height="${z}" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.4" fill="${c}"/></svg>`;
+const word=(t,z,c='')=>`<b class="${c}" style="font-size:${z}px">${t}</b>`;
+const pop=(t,x,y,z,delay,c)=>bit(word(t,z,c),x,y,[{opacity:0,transform:tf(0,8,-14,.3)},{opacity:1,transform:tf(0,-6,-8,1.3),offset:.18},{opacity:1,transform:tf(0,-8,-6,1),offset:.7},{opacity:0,transform:tf(0,-26,-6,1)}],850,delay);
+/* 打中：爆炸星星＋碎片＋震動 */
+function boom(x,y,z,delay,cols,n=9){bit(burst(z,'#fff3b0'),x,y,[{opacity:1,transform:tf(0,0,0,.2)},{opacity:1,transform:tf(0,0,25,1.1),offset:.4},{opacity:0,transform:tf(0,0,40,1.3)}],330,delay);
+ for(let i=0;i<n;i++){const a=i/n*6.28+Math.random()*.5,d=z*(.6+Math.random()*.5),u=Math.cos(a)*d,v=Math.sin(a)*d;bit(i%3?ball(z*.13,cols[i%cols.length]):wedge(z*.24,cols[i%cols.length]),x,y,[{opacity:1,transform:tf(0,0,0,.6)},{opacity:1,transform:tf(u,v,220,1),offset:.55},{opacity:0,transform:tf(u*1.15,v+z*.35,400,.7)}],620,delay)}
+ mv($('foe'),[{transform:'none'},{transform:'translate(-6px,3px)'},{transform:'translate(6px,-3px)'},{transform:'translate(-4px,-2px)'},{transform:'none'}],240,{delay})}
+const dizzy=(p,x,delay)=>{for(let i=0;i<3;i++){const k=[];for(let j=0;j<=12;j++){const a=(i/3+j/9)*6.28;k.push({opacity:j&&j<12?1:0,transform:tf(Math.cos(a)*p.z*.34,Math.sin(a)*p.z*.09,j*30)})}bit(burst(p.z*.17,'#ffd24a'),x,p.my-p.z*.42,k,900,delay,{easing:'linear'})}};
+const ouch=(d,z)=>mv($('mon'),[{transform:'none'},{transform:tf(z*.22,0,14,.82,1.08),offset:.25},{transform:tf(-z*.08,0,-7,1.08,.94),offset:.6},{transform:'none'}],420,{delay:d});
+/* 圓規的四種招式，輪流使用 */
+function strike(kind,combo){if(calm.matches){beep(520,780);return}
+ const p=stage(1250),{dx,dy,mx,my,hx,hy,z}=p,H=$('hero'),C=[cq().c,'#ffd24a','#12b5a6','#ff6f59'];let hit=520;
+ if(kind==0){ // 圓規旋風斬：跳起來邊轉邊撞
+  mv(H,[{transform:'none'},{transform:tf(-8,4,-18,1.15,.78),offset:.16},{transform:tf(dx*.55,-z*.35,420),offset:.36},{transform:tf(dx*.86,dy*.4,1080),offset:.52},{transform:tf(dx*.4,-z*.3,1080,1),offset:.76},{transform:tf(0,0,1080,1.12,.85),offset:.93},{transform:tf(0,0,1080)}],1000);
+  bit(`<svg width="${z*1.2}" height="${z*1.2}" viewBox="-50 -50 100 100"><path d="M-40 18A44 44 0 0 1 34 -28Q0 -22 -40 18ZM40 -18A44 44 0 0 1 -34 28Q0 22 40 -18Z" fill="#fff"/></svg>`,mx,my,[{opacity:0,transform:tf(0,0,-120,.5)},{opacity:1,transform:tf(0,0,60,1),offset:.4},{opacity:0,transform:tf(0,0,260,1.25)}],480,360);ouch(hit,z);later(120,()=>beep(330,440,587))}
+ else if(kind==1){ // 扇形飛鏢：連丟三片
+  hit=620;mv(H,[{transform:'none'},...[.12,.3,.48].flatMap(o=>[{transform:tf(-7,0,-32),offset:o},{transform:tf(9,0,28),offset:o+.08}]),{transform:'none'}],900);
+  C.slice(1).forEach((c,i)=>{const t=170+i*150;bit(wedge(z*.4,c),hx,hy,[{opacity:1,transform:tf(0,0,0,.4)},{opacity:1,transform:tf(dx*.5,dy*.5-z*(.45-i*.3),420,1),offset:.5},{opacity:1,transform:tf(dx,dy,800,1),offset:.92},{opacity:0,transform:tf(dx,dy,900,1.5)}],300,t,{easing:'linear'});if(i<2)ouch(t+280,z);later(t,()=>beep(440+i*120))});ouch(hit,z)}
+ else if(kind==2){ // 圓周率砲：3.14 一個一個射出去
+  hit=700;mv(H,[{transform:'none'},{transform:tf(-3,2,0,1.14,.84),offset:.12},{transform:tf(3,2,0,1.18,.8),offset:.2},{transform:tf(-3,2,0,1.22,.76),offset:.28},{transform:tf(-10,-2,-16,.92,1.12),offset:.36},{transform:tf(-6,0,-10,.96,1.06),offset:.62},{transform:'none'}],1000);
+  ['3','.','1','4'].forEach((c,i)=>{const t=270+i*90;bit(word(c,z*.36,'num'),hx,hy-z*.12,[{opacity:0,transform:tf(0,0,0,.3)},{opacity:1,transform:tf(dx*.25,dy*.25-z*.18,-10,.9),offset:.25},{opacity:1,transform:tf(dx,dy,20,1.25),offset:.94},{opacity:0,transform:tf(dx,dy,20,1.6)}],330,t,{easing:'ease-in'});later(t,()=>beep(392+i*90))});ouch(500,z);ouch(hit,z)}
+ else{ // 天外飛踩：跳出畫面，再把怪獸踩扁
+  hit=640;mv(H,[{transform:'none'},{transform:tf(0,6,0,1.25,.65),offset:.12},{transform:tf(dx*.5,-z*1.7,0,.85,1.25),offset:.32},{transform:tf(dx,-z*1.7,180),offset:.42},{transform:tf(dx,dy-z*.45,360,.9,1.2),offset:.55,easing:'ease-out'},{transform:tf(dx,dy-z*.3,360,1.2,.7),offset:.62},{transform:tf(dx*.45,-z*.6,180),offset:.8},{transform:tf(0,0,0,1.15,.82),offset:.94},{transform:'none'}],1150,{easing:'linear'});
+  mv($('mon'),[{transform:'none'},{transform:tf(0,0,0,1.45,.35),offset:.12},{transform:tf(0,0,0,1.35,.42),offset:.45},{transform:tf(0,0,0,.78,1.28),offset:.65},{transform:tf(0,0,0,1.1,.92),offset:.82},{transform:'none'}],620,{delay:hit,easing:'linear'});dizzy(p,mx,hit+120);later(90,()=>beep(300,450,600))}
+ boom(mx,my,z*.95,hit,C,8+Math.min(combo,4)*2);pop(combo>1?combo+' 連擊！':['旋風斬！','命中！','圓周率砲！','踩扁你！'][kind],mx,my-z*.3,Math.max(24,z*(.27+Math.min(combo,4)*.02)),hit+40,combo>1?'gold':'');later(hit,()=>beep(160,520,780))}
+/* 最後一擊：圓規繞著怪獸畫出一整個圓，怪獸轉著飛走變成星星。回傳要等多久才進結算 */
+function finish(){if(calm.matches){beep(523,659,784,1047);return 500}
+ const p=stage(1900),{dx,dy,mx,my,z}=p,C=[cq().c,'#ffd24a','#12b5a6','#ff6f59'],r=z*.56,k=[{transform:'none'}];
+ for(let i=0;i<=16;i++){const a=(i/16-.5)*6.28;k.push({transform:tf(dx+Math.cos(a)*r*1.15,dy+Math.sin(a)*r,i*22.5-20,.8),offset:.12+i/16*.36})}
+ k.push({transform:tf(dx*.2,0,340,1.15,.8),offset:.62},{transform:tf(0,-z*.35,360),offset:.74},{transform:tf(0,0,360,1.15,.85),offset:.86},{transform:tf(0,0,360)});mv($('hero'),k,1500,{easing:'linear'});
+ bit(`<svg width="${r*2.3}" height="${r*2.1}" viewBox="-52 -52 104 104" preserveAspectRatio="none"><circle r="48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1.02" transform="rotate(180)"/></svg>`,mx,my,[{opacity:1},{opacity:1,offset:.9},{opacity:0,transform:tf(0,0,0,1.25)}],900);
+ mv($('fx').querySelector('circle'),[{strokeDashoffset:1.02},{strokeDashoffset:0}],540,{delay:180,fill:'both',easing:'linear'});
+ mv($('mon'),[{transform:'none'},{transform:tf(-4,0,-4)},{transform:tf(4,0,4)},{transform:tf(-4,0,-4)},{transform:tf(4,0,4)},{transform:tf(0,0,0,1.12,.86)}],740,{easing:'linear'});
+ pop('360°',mx,my-z*.1,Math.max(26,z*.32),420,'num');boom(mx,my,z*1.35,780,C,18);
+ mv($('mon'),[{transform:tf(0,0,0,1.3,.7),opacity:1},{transform:tf(z*.25,-z*.5,400,.8),opacity:1,offset:.45},{transform:tf(z*.5,-z*.95,1000,.08),opacity:0}],620,{delay:800,fill:'forwards',easing:'ease-in'});
+ bit(burst(z*.4,'#fff'),mx+z*.45,Math.max(14,my-z*.5),[{opacity:0,transform:tf(0,0,0,0)},{opacity:1,transform:tf(0,0,90,1.2),offset:.5},{opacity:0,transform:tf(0,0,180,0)}],420,1380);
+ pop('擊敗！',mx,my+z*.08,Math.max(30,z*.4),860,'gold');[0,130,260,390].forEach((t,i)=>later(170+t,()=>beep(392+i*70)));later(780,()=>beep(180,523,659,784,1047));later(1400,()=>beep(1568));return 1800}
+/* 怪獸反擊：四個關卡各一種。回傳要等多久 */
+function counter(w){if(calm.matches){beep(200,140);return 0}
+ const p=stage(1250),{dx,dy,hx,hy,mx,my,z}=p,M=$('mon'),go=-dx*.8;let hit=480;
+ if(w==0)mv(M,[{transform:'none'},{transform:tf(z*.15,0,30),offset:.18},{transform:tf(go,0,-360),offset:.46},{transform:tf(go*.4,-z*.25,-200),offset:.7},{transform:'none'}],1040); // 滾過來撞
+ else if(w==1){hit=520;mv(M,[{transform:'none'},{transform:tf(0,0,0,1.2,.65),offset:.16},{transform:tf(go*.6,-z*.8,-10,.85,1.2),offset:.36},{transform:tf(-dx,0,0,1.25,.7),offset:.5},{transform:tf(go*.45,-z*.4,8),offset:.72},{transform:'none'}],1040)} // 跳起來壓
+ else if(w==2){hit=560;mv(M,[{transform:'none'},{transform:tf(z*.1,0,16,1.08),offset:.25},{transform:tf(-z*.12,0,-14,1.1),offset:.4},{transform:'none'}],900);[0,1].forEach(i=>bit(wedge(z*.42,i?'#5b3591':'#35173f'),mx,my,[{opacity:0,transform:tf(0,0,0,.3)},{opacity:1,transform:tf(-dx*.5,-dy*.5+(i?z*.3:-z*.4),-500,1),offset:.5},{opacity:1,transform:tf(-dx,-dy,-900,1),offset:.92},{opacity:0,transform:tf(-dx,-dy,-960,1.4)}],320,200+i*90,{easing:'linear'}))} // 丟影子飛鏢
+ else{hit=560;mv(M,[{transform:'none'},{transform:tf(z*.12,0,5),offset:.1},{transform:tf(z*.06,0,-3),offset:.17},{transform:tf(z*.16,0,6),offset:.26},{transform:tf(z*.12,0,-6),offset:.34},{transform:tf(-dx*.9,0,-9,1.08,.95),offset:.52,easing:'ease-out'},{transform:'none'}],1080,{easing:'ease-in'});for(let i=0;i<4;i++)bit(ball(z*.2,'#fff'),mx+z*.3,my+z*.42,[{opacity:.8,transform:tf(0,0,0,.4)},{opacity:0,transform:tf(z*.35+i*6,-z*.12*i,0,1.5)}],380,90+i*90)} // 蹬腳衝撞
+ mv($('hero'),[{transform:'none'},{transform:tf(-hx*.35,-z*.45,-200),offset:.25},{transform:tf(-hx*.3,2,-360,1.35,.5),offset:.5},{transform:tf(-hx*.3,2,-360,1.3,.55),offset:.7},{transform:tf(0,-6,-360,.92,1.1),offset:.86},{transform:tf(0,0,-360)}],760,{delay:hit});
+ boom(hx,hy,z*.7,hit,['#fff','#ffd24a','#e02f4b'],7);dizzy({z:z*.8,my:hy+z*.1},Math.max(z*.28,hx*.75),hit+260);pop('−1 ♥',hx+z*.1,hy-z*.2,Math.max(24,z*.26),hit+60);later(hit,()=>beep(220,150,95));return hit+850}
+/* 算式填對、還沒算出答案：圓規先蓄力 */
+function charge(){beep(440,560);if(calm.matches)return;const{hx,hy,z}=stage(0);
+ for(let i=0;i<8;i++){const a=i/8*6.28;bit(ball(z*.12,i%2?'#ffd24a':'#fff'),hx,hy,[{opacity:0,transform:tf(Math.cos(a)*z*.6,Math.sin(a)*z*.6)},{opacity:1,offset:.4},{opacity:0,transform:tf(0,0,0,.4)}],420,i*30)}
+ mv($('hero'),[{transform:'none'},{transform:tf(0,3,0,1.15,.82),offset:.4},{transform:tf(0,-z*.16,0,.92,1.14),offset:.65},{transform:'none'}],700);pop('蓄力！',hx+z*.12,hy-z*.18,Math.max(22,z*.22),200,'gold')}
+function cheer(){if(calm.matches)return;const{hx,z}=stage(0);mv($('hero'),[{transform:'none'},{transform:tf(0,3,0,1.15,.8),offset:.2},{transform:tf(0,-z*.24,180,.95,1.08),offset:.5},{transform:tf(0,2,360,1.12,.85),offset:.82},{transform:tf(0,0,360)}],620,{iterations:3});
+ for(let i=0;i<16;i++){const x=$('scene').clientWidth*(i+.5)/16;bit(i%2?wedge(z*.16,['#ffd24a','#ff6f59','#12b5a6','#fff'][i%4]):ball(z*.1,['#ffd24a','#ff6f59','#12b5a6','#fff'][i/2%4]),x,-10,[{opacity:1,transform:tf(0,0,0)},{opacity:1,offset:.8},{opacity:0,transform:tf((i%3-1)*24,z*1.35,500)}],1300,i*7%16*55,{easing:'linear'})}}
+function good(){const q=cq(),s=q.s[S.k];S.k++;S.bad=0;S.f=null;S.out=[];S.ord=null;const me=S;me.cb=me.miss==me.lm?me.cb+1:1;me.lm=me.miss; // 連續答對的步數
+ if(S.k<q.s.length){step('答對了！'+(s.why||s.work));strike((q.i+S.k)%4,me.cb)}
+ else{score();hud();S.lock=1;setTimeout(()=>{me.lock=0;if(S==me&&S.v=='battle')win()},finish())}}
+function oops(t){const s=cq().s[S.k];S.miss++;S.bad++;S.hp--;hud();const wait=counter(cq().w);$('figb').innerHTML=fig(cq(),s.h);
+ if(!s.ok&&S.bad>1)t+=`<br>示範：${s.work}`;msg(t,'b');if(S.hp<1){const me=S;me.lock=1;setTimeout(()=>{me.lock=0;if(S==me&&S.v=='battle')$('ko').showModal()},wait)}}
+/* 一打敗就記錄，動畫播到一半離開也算 */
+function score(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done[q.i]=Math.max(done[q.i]||0,n);wins[q.i]=(wins[q.i]|0)+1;save();cloud?.win({[q.i]:done[q.i],['c'+q.i]:wins[q.i]})}return n}
+function win(){const q=cq(),n=score();hud();$('mon').className='dead';fxStop();cheer();$('figb').innerHTML=fig(q);
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
  $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>26 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
@@ -471,7 +534,7 @@ function key(k){const s=cq().s[S.k];if(S.lock||!s||s.ok||document.querySelector(
   if(L.length){if(L.includes(S.at)&&!/\d/.test(S.f[S.at]))return msg('先填這一格的數字。','b');
    if(S.no[S.at]&&L.includes(S.at))return msg('先改掉這一格的數字。','b');
    const e=L.filter(i=>S.no[i]||!/\d/.test(S.f[i]));if(e.length){S.at=e.find(i=>i>S.at)??e[0];return boxes()}
-   if(!checkEq(s,L))return;S.at=A;S.bq=0;boxes();if(!/\d/.test(S.f[A])){beep(440,560);return msg('算式正確！再把答案算出來。','g')}}
+   if(!checkEq(s,L))return;S.at=A;S.bq=0;boxes();if(!/\d/.test(S.f[A])){charge();return msg('算式正確！再把答案算出來。','g')}}
   if(!/\d/.test(S.f[A]))return msg('先輸入你算出來的數字。','b');const v=+S.f[A];
   if(Math.abs(v-s.a)<1e-9)return good();S.no[A]=1;boxes();anim(document.querySelector('.bx.ans'),'bad');return oops(s.trap[v]||`還不對。提示：${s.hint}`)}
  let t=S.no[S.at]&&k!='⌫'?'':S.f[S.at];S.no[S.at]=0; // 填錯的格子，再輸入時從頭開始
