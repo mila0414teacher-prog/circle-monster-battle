@@ -95,6 +95,22 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #win h2{font-size:32px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:14px auto 18px}.acts .go{grid-column:1/-1;font-size:22px;line-height:1.25;margin-bottom:5px}.acts small{display:block;font-size:15px;font-weight:500}.acts .lite{padding:10px 8px}#stars svg{width:46px}
 #tip{text-align:left;background:var(--key);border-radius:16px;padding:12px 14px;margin-bottom:16px}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:94vh;overflow:auto;padding:18px}#big{width:min(1000px,96vw)}dialog::backdrop{background:#25122cbb}
+/* 怪獸現身：剪影晃動 → 依關卡用不同方式登場 → 介紹卡升起 */
+#intro{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;overflow:hidden;background:#3d1f47;isolation:isolate}
+#intro[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#intro>svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#instage{position:relative;min-height:0;margin:max(16px,3vh) 16px 22px}#instage>*{position:absolute;inset:0}
+#instage svg{width:100%;height:100%;display:block;overflow:visible}
+#indark{opacity:0;animation:idk .95s both}@keyframes idk{0%{opacity:0;transform:scale(.7)}25%,85%{opacity:.75}35%{transform:translateX(-12px)}50%{transform:translateX(12px)}65%{transform:translateX(-12px)}80%{transform:translateX(12px)}100%{opacity:0;transform:none}}
+#inmon{transform-origin:50% 90%;animation:var(--in,i0) .75s .85s cubic-bezier(.2,.9,.3,1.15) backwards,bob 2.4s 1.7s ease-in-out infinite}
+@keyframes i0{from{opacity:0;transform:translateX(-90vw) rotate(-540deg)}}
+@keyframes i1{0%{opacity:0;transform:translateY(90%) scale(.6,1.3)}65%{opacity:1;transform:translateY(-10%) scale(.92,1.1)}}
+@keyframes i2{0%{opacity:0;transform:translateY(-120%)}55%{opacity:1;transform:none}70%{transform:scale(1.18,.78)}85%{transform:scale(.94,1.06)}}
+@keyframes i3{0%{opacity:0;transform:scale(.1)}60%{opacity:1;transform:scale(1.35)}75%{transform:rotate(-5deg) scale(1.08)}88%{transform:rotate(5deg)}}
+#inring{margin:auto auto 0;width:min(60vh,70vw);height:min(60vh,70vw);inset:0;border-radius:50%;border:14px solid #fff;opacity:0;animation:irg .6s 1.15s ease-out}@keyframes irg{0%{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.7)}}
+#incard{justify-self:center;width:min(620px,calc(100vw - 24px));margin-bottom:max(14px,env(safe-area-inset-bottom));padding:16px 20px 20px;background:var(--card);border-radius:20px;text-align:center;animation:icd .45s 1.35s cubic-bezier(.2,.9,.3,1.1) backwards}@keyframes icd{from{opacity:0;transform:translateY(60px)}}
+#intag{color:var(--soft);font-size:16px}#inn{font-size:clamp(28px,5vw,40px);line-height:1.25;margin:2px 0 6px}#intxt{font-size:19px;line-height:1.6;margin-bottom:14px;text-wrap:balance}#ingo{width:min(320px,100%);font-size:21px}
+@media(max-height:480px) and (orientation:landscape){#intro[open]{grid-template:minmax(0,1fr)/1fr 1fr}#incard{align-self:center;width:auto;margin:12px 16px 12px 0}}
 dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{margin:0}#big>div{height:min(76vh,96vw,820px);background:#fffdf8;border-radius:14px;margin-bottom:12px}
 @media(min-width:600px) and (orientation:landscape){#battle{display:grid;grid-template:auto 1fr/minmax(0,1.1fr) minmax(0,1fr)}.bar{grid-column:1/-1;padding-block:4px}#scene{--h:clamp(70px,24vh,230px);height:calc(100vh - 52px);position:sticky;top:0;grid-template-rows:var(--h) minmax(0,1fr)}#figw,#figb{height:100%}#figb svg{height:100%;max-height:none}#ask,#foe h2{font-size:clamp(17px,1.7vw,24px)}}
 @media(max-height:480px){.bar button{min-height:40px}#panel{padding-top:8px}#keys button{min-height:44px}.eq{margin-top:2px;line-height:1.7}}
@@ -114,6 +130,7 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
 <dialog id="big"><div></div><button class="go" data-x>關閉</button></dialog>
 <dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
+<dialog id="intro" aria-labelledby="inn"><svg class="bg" id="inbg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="instage" aria-hidden="true"><i id="inring"></i><div id="indark"></div><div id="inmon"></div></div><div id="incard"><p id="intag"></p><h2 id="inn"></h2><p id="intxt"></p><button class="go" id="ingo" autofocus>開始戰鬥</button></div></dialog>
 <dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
 <dialog id="wipe"><h2>要清除所有紀錄嗎？</h2><p style="margin:10px 0 18px">擊敗的怪獸、次數、星星和計算紙上的算式都會清掉。</p><div class="row"><button class="go" id="wipeok">清除</button><button class="lite" data-x>取消</button></div></dialog>
 
@@ -353,7 +370,39 @@ function home(){S.v='home';$('home').hidden=false;$('battle').hidden=true;
  $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
  $('worlds').innerHTML=W.map((w,i)=>`<section class="world" style="background:${w.g[i==3?2:1]}"><div><h2>${w.t}</h2><p>${w.p}</p><div class="cells">${w.q.map(q=>`<button class="cell ${done[q.i]?'done':''}" data-q="${q.i}">${mon(q,!done[q.i])}<span>${q.n}</span><small>${done[q.i]?`擊敗 ${wins[q.i]} 次，${done[q.i]} 顆星`:'第 '+(q.i+1)+' 題'}</small></button>`).join('')}</div></div></section>`).join('')}
-function fight(i){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,buf:'',out:[],ord:null};show();scrollTo(0,0)}
+function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,buf:'',out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
+/* ---------- 怪獸現身 ---------- */
+const LORE=[
+'從披薩盒溜出來的一片披薩，走到哪香到哪。最氣別人只看牠圓圓的弧邊。',
+'張大嘴巴假裝成拱門，等人從底下走過。身上有彎也有直，常讓人數漏。',
+'一尾巴就能甩出一個逗號，害大家話說到一半停下來。身上全是彎彎的弧。',
+'背上就是一座溜滑梯，左邊凹、右邊凸。最愛看人溜到一半忘了算哪一邊。',
+'一轉身就換一個樣子，把大家看得頭昏眼花。牠說：「你確定我變長了嗎？」',
+'圓滾滾地住在正方形箱子裡，把箱子撐得剛剛好，連翻身都會碰到四面牆。',
+'海邊來的大貝殼，一打開就比誰都寬。常趁你算完弧長時偷偷合起來。',
+'騎單車的蝸牛，堅持自己走的路線比較近。真的是這樣嗎？算給牠看！',
+'森林裡剛發芽的小扇子，才長出圓的一小片。別看牠小，大家都從牠開始練功。',
+'在池塘裡游成一道彎，凸出來一塊，也凹進去一塊。看起來很難抓，其實很會拼圖。',
+'戴著大帽子在森林裡飄，帽子下面還藏著一個空位。猜猜看，誰能把它補滿？',
+'揮著兩把扇形大刀，走路橫著走。兩把刀合在一起時，會變成更大的一片。',
+'三個角都沾了醬的飯糰，肚子中間白白的。三個角總是吵著要黏在一起。',
+'轉個不停的電扇，一片有顏色、一片沒顏色。先讓牠停下來，數清楚再出手。',
+'大、中、小三兄弟手牽手排成一列，出門一定要一起走。先問清楚牠們各有多大。',
+'嘴巴一張就缺了一大塊，什麼都想吞。看看牠缺了多少，就知道牠還剩多少。',
+'愛溜冰的甜甜圈，身體只有細細的一圈。中間空空的，千萬別把冰也算進去。',
+'倒掛在城堡角落的蝙蝠，翅膀又尖又彎。牠是從正方形裡剪下來的，沒有現成公式。',
+'拿著一把彎月刀，刀背是弧、刀刃是直線。是被人剪掉一塊之後才變得這麼鋒利。',
+'躲在圓盾牌裡的方形精靈，只露出四片彎彎的盾邊。盾牌越轉，越像菱形。',
+'兩把扇子疊在一起時誕生的葉子精靈。薄薄一片，最怕人從中間把牠切成兩半。',
+'四片花瓣一起張開，氣勢嚇人。只要認清一片，另外三片也就藏不住了。',
+'三張臉三個樣，每張都說自己最大。別被亮亮的地方騙了，也看看空白的地方。',
+'守著牛舍角落的衛兵，被繩子拴著還是很能吃。牆擋住的地方，牠可吃不到。',
+'換了更長的繩子，得意得不得了。繩子碰到牆角會轉彎，牠的地盤也跟著變大。',
+'牛舍最後的大魔王！四面牆長短不一，繩子到哪裡轉彎，只有細心的人看得出來。'];
+let introT=0,introS;
+function intro(){const q=cq();$('inbg').innerHTML=bg(W[q.w]);$('indark').innerHTML=mon(q,1);$('inmon').innerHTML=mon(q);$('instage').querySelectorAll('svg').forEach(v=>v.setAttribute('preserveAspectRatio','xMidYMax'));$('instage').style.setProperty('--in','i'+q.w);
+ $('intag').textContent=`${W[q.w].t}・第 ${q.i+1} 隻${S.n?`・第 ${S.n+1} 次對決`:''}`;$('inn').textContent=q.n;$('intxt').textContent=LORE[q.i];
+ introT=Date.now();$('intro').showModal();beep(130,110);clearTimeout(introS);introS=setTimeout(()=>{if($('intro').open)beep(196,262,392)},1150)}
 function show(){const q=cq();$('home').hidden=true;$('battle').hidden=false;
  $('scbg').innerHTML=bg(W[q.w]);$('name').textContent=q.n;$('mon').className='';$('mon').innerHTML=mon(q);
  $('ask').innerHTML=`第 ${q.i+1} 題${S.n?`・第 ${S.n+1} 次挑戰，數字換新了`:''}　${q.a}`;$('win').hidden=true;$('play').hidden=false;$('pow').className='';step();if(S.k>=q.s.length)win()}
@@ -388,12 +437,13 @@ function pick(i){const s=cq().s[S.k];if(S.lock||!s||!s.ok||S.out.includes(i)||do
 
 /* ---------- 事件 ---------- */
 const on=(i,f)=>$(i).addEventListener('click',f);
+on('ingo',()=>{if(Date.now()-introT>400)$('intro').close()}); // 避免連點地圖時直接跳過
 on('start',()=>{const i=next();fight(i<0?Q.reduce((a,q)=>wins[q.i]<wins[a]?q.i:a,0):i)});on('back',()=>{home();scrollTo(0,0)});
 on('worlds',e=>{const b=e.target.closest('[data-q]');if(b)fight(+b.dataset.q)});
 on('stepq',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?key(b.dataset.k):pick(+b.dataset.o)});
 on('win',e=>{const b=e.target.closest('[data-go]');if(b){const i=+b.dataset.go;if(i<0){home();scrollTo(0,0)}else fight(i)}});
 on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(cq(),s.h);msg('提示：'+(s.hint||'沿著紅色標示看看圖，想想哪些部分真的屬於題目問的。'),'g')});
-on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q)});$('ko').addEventListener('cancel',e=>e.preventDefault());
+on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q,1)});$('ko').addEventListener('cancel',e=>e.preventDefault());
 on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
 on('reset',()=>$('wipe').showModal());on('wipeok',()=>{done={};wins={};save();cloud?.clear();sheets={};marks={};keep();$('wipe').close();home();scrollTo(0,0)});
