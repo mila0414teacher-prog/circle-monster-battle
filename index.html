@@ -633,7 +633,9 @@ ${q.s.map(t=>'- '+t.n+'：'+plain(t.ok||t.x.replace('{}',t.a))).join('\n')}
  }catch(e){if(e?.code=='cancelled'||me.signal.aborted)$('chk').hidden=true;else say('這次沒辦法檢查',`<p>${why[e?.code]||'請稍後再試一次。'}</p>`)}
  finally{if(ctl==me){ctl=null;$('check').textContent='檢查'}if(me.signal.aborted)$('chk').hidden=true}}
 /* 手寫檢查需要 Claude；放在一般網站時隱藏按鈕 */
-if(!window.claude)$('check').hidden=true;
+/* 看網址判斷，不看 window.claude，免得載入較慢時把按鈕誤藏 */
+const site=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+$('check').hidden=site;
 on('check',check);on('hidem',()=>{showM=!showM;red()});on('chk',e=>{if(e.target.id=='chkx'){ctl?.abort();$('chk').hidden=true}});
 const undo=()=>{lift();L().pop();paint();keep()};on('undo',undo);
 on('clr',()=>{lift();if(live(L()).length){L().push({c:'x',p:[]});delete marks[pk()];$('chk').hidden=true;paint();red();keep()}});
@@ -649,6 +651,6 @@ $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
 /* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
 window.circleGame={get done(){return pack(done,wins)},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
-if(!window.claude)import('./auth.js').catch(()=>{});
+if(site)import('./auth.js').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>
