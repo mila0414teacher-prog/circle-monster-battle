@@ -40,7 +40,6 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 <button class="go" id="start">出發</button><p id="prog" style="font-weight:700"></p><div id="acct" hidden></div>
 <div id="parade"></div></section>
 <div id="worlds"></div>
-<div class="tools"><button class="lite" id="reset">清除紀錄，重新開始</button></div>
 </main>
 
 <main id="battle" hidden>
@@ -132,7 +131,6 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
 <dialog id="intro" aria-labelledby="inn"><svg class="bg" id="inbg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="instage" aria-hidden="true"><i id="inring"></i><div id="indark"></div><div id="inmon"></div></div><div id="incard"><p id="intag"></p><h2 id="inn"></h2><p id="intxt"></p><button class="go" id="ingo" autofocus>開始戰鬥</button></div></dialog>
 <dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
-<dialog id="wipe"><h2>要清除所有紀錄嗎？</h2><p style="margin:10px 0 18px">擊敗的怪獸、次數、星星和計算紙上的算式都會清掉。</p><div class="row"><button class="go" id="wipeok">清除</button><button class="lite" data-x>取消</button></div></dialog>
 
 <script>{
 const $=i=>document.getElementById(i),F=(a,b)=>`<span class="fr"><b>${a}</b><b>${b}</b></span>`;
@@ -494,7 +492,6 @@ on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(
 on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q,1)});$('ko').addEventListener('cancel',e=>e.preventDefault());
 on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
-on('reset',()=>$('wipe').showModal());on('wipeok',()=>{done={};wins={};save();cloud?.clear();sheets={};marks={};keep();$('wipe').close();home();scrollTo(0,0)});
 document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const s=cq().s[S.k];if(!s)return;
  if(s.ok){if(/^[1-3]$/.test(e.key))pick(S.ord[e.key-1]);return}

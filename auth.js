@@ -89,7 +89,6 @@ function start() {
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
     const hooks = {
       win: entry => write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })),
-      clear: () => write(() => D.setDoc(ref, { ...base(), done: {} }))
     };
     let done = local, warn = '';
     try {
