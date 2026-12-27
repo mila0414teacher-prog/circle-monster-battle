@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>圓形怪獸討伐記</title>
-<meta name="claude:search" content="國小六年級數學打怪遊戲，練習圓周長、扇形周長、圓面積、扇形面積與複合圖形。玩家先選解題策略，再用數字鍵盤逐步計算，每答對一題就擊敗一隻由題目圖形變成的怪獸。共 26 隻怪、4 個關卡，會記錄每隻怪擊敗幾次，再次挑戰時題目的數字會更換，有提示、公式卷軸、星等，以及可由 Claude 檢查手寫算式的計算紙。Math battle RPG quiz game for circles and sectors.">
+<meta name="claude:search" content="國小六年級數學打怪遊戲，練習圓周長、扇形周長、圓面積、扇形面積與複合圖形。玩家先選解題策略，再用數字鍵盤逐步計算，每答對一題就擊敗一隻由題目圖形變成的怪獸。共 27 隻怪、4 個關卡，會記錄每隻怪擊敗幾次，再次挑戰時題目的數字會更換，有提示、公式卷軸、星等，以及可由 Claude 檢查手寫算式的計算紙。Math battle RPG quiz game for circles and sectors.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
 <style>
@@ -182,6 +182,7 @@ tri2:({s})=>({v:[-2,0,212,212],d:box(14,14,80)+cir(54,54,40)+hour(114,14,80)+sta
 /* 牛舍：寬 w、高 h、繩長 L */
 cow8:({w,h,L})=>{const z=64/L,X=rd(w*z),Y=rd(h*z);return{v:[0,12,Math.max(232,X+152),Y+115],rope:{p:[100,96],r:64,A:90,t0:53,L},d:sec(100,96,64,-180,90),x:barn(100,96,X,Y)+T(100+X/2,96+Y*.3,'牛舍')+dash(arc(100,96,64,-180,90))+dot(100,96)+D(100,96+Y,100+X,96+Y,26,U(w,'m'))+D(100+X,96,100+X,96+Y,-40,U(h,'m')),h:{ar:['f',sec(100,96,64,-180,90)]},cow:1}},
 cow10:({w,h,L})=>{const z=80/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),d=sec(100,100,80,-180,90)+sec(100,100+Y,e,90,180);return{v:[-16,2,Math.max(X+168,236),Math.max(200,100+Y+e+20)],rope:{p:[100,100],r:80,A:90,c:[100,100+Y],e,B:180,t0:120,L},d,x:barn(100,100,X,Y)+T(100+X/2,100+Y*.3,'牛舍')+dash(arc(100,100,80,-180,90)+arc(100,100+Y,e,90,180))+dot(100,100)+dot(100,100+Y)+D(100,100,100+X,100,-30,U(w,'m'))+D(100+X,100,100+X,100+Y,-46,U(h,'m'))+T(88,100+Y+e/2+4,'?'),h:{bg:['f',sec(100,100,80,-180,90)],sm:['f',sec(100,100+Y,e,90,180)],r:['s',`M100 ${100+Y}V${100+Y+e}`]},cow:1}},
+cow3:({w,h,L})=>{const z=80/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),e2=rd((L-w)*z),A=sec(100,100,80,-180,90),B1=sec(100,100+Y,e,90,180),B2=sec(100+X,100,e2,90,180);return{v:[-16,2,236,200],rope:{p:[100,100],r:80,A:90,c:[100,100+Y],e,B:180,c2:[100+X,100],e2,t0:135,L},d:A+B1+B2,x:barn(100,100,X,Y)+T(100+X/2,100+Y/2,'牛舍')+dash(arc(100,100,80,-180,90)+arc(100,100+Y,e,90,180)+arc(100+X,100,e2,90,180))+dot(100,100)+dot(100,100+Y)+dot(100+X,100)+D(100,100,100+X,100,-32,U(w,'m'))+D(100,100,100,100+Y,38,U(h,'m')),h:{bg:['f',A],sm:['f',B1+B2],r:['s',`M100 ${100+Y}V180`],r2:['s',`M${100+X} 100H180`],tn:['s',`M100 ${100+Y}V180M${100+X} 100H180`]},cow:1}},
 cow4:({w,h,L})=>{const z=100/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),x=135-X,y=135-Y,d=sec(135,135,100,0,270)+sec(135,y,e,270,360);return{v:[Math.min(0,x-10),16,272-Math.min(0,x-10),238],rope:{p:[135,135],r:100,A:270,c:[135,y],e,B:360,t0:217,L},d,x:barn(x,y,X,Y)+T(x+X*.42,y+Y/2,'牛舍')+dash(arc(135,135,100,0,270)+arc(135,y,e,270,360))+dot(135,135)+dot(135,y)+T(151,135-Y/2-(Y<40?8:0),U(h,'m'))+D(x,135,135,135,34,U(w,'m')),h:{bg:['f',sec(135,135,100,0,270)],sm:['f',sec(135,y,e,270,360)],r:['s',`M135 ${y}V${y-e}`]},cow:1}}
 };
 /* ---------- 題庫：d 是課本原題的數值，v 是再次挑戰時會換的數值 ---------- */
@@ -304,7 +305,7 @@ const W=[
  N('圓面積',`半徑是 ${r} 公尺，白色面積是多少？`,`${r} × ${r} × 3.14 = {} 平方公尺`,c,`${r*r} × 3.14。`,pm(r*r),'w',[[4*c,`半徑是 ${r}，不是 ${s}。`]]),
  N('鋪色面積','正方形減掉白色。',`${s} × ${s} − ${Z(c)} = {} 平方公尺`,S,`${s*s} − ${Z(c)}。`,`${s*s} − ${Z(c)} = ${Z(S)}`,'ar'),
  C('結論','三個圖的鋪色面積一樣大嗎？','一樣大，都是正方形減掉 1 個一樣大的圓',[['不一樣，因為形狀不同','形狀不同，面積也可能一樣。'],['圖③最小，因為看起來最尖','不能只用看的，比比看算出來的結果。']],'',`都是 ${Z(S)} 平方公尺。`)],k:'看不出來時，改看「空白的部分」。'}}}]},
-{t:'牛舍魔王關',p:'繩子碰到牆角會轉彎。分段看，就能算出牛吃得到的草地。',s:['#cdeaff','#8fc6f0'],g:['#8fbf5a','#5f9640','#3b6b35'],b:['#a9633f','#7b4a86','#f3f0ea'],q:[
+{t:'牛舍魔王關',p:'繩子碰到牆角會轉彎。分段看，就能算出牛吃得到的草地。',s:['#cdeaff','#8fc6f0'],g:['#8fbf5a','#5f9640','#3b6b35'],b:['#a9633f','#7b4a86','#f3f0ea','#e6a93c'],q:[
 {g:'cow8',n:'棕牛守衛',d:{w:10,h:8,L:8},v:[{w:12,h:10,L:10},{w:8,h:6,L:6},{w:6,h:5,L:4},{w:14,h:12,L:12},{w:24,h:20,L:20},{w:22,h:19,L:18},{w:18,h:14,L:14},{w:28,h:25,L:24},{w:20,h:18,L:16}],f({L}){const c=L*L*pi;return{a:`繩子長 ${L} 公尺，牛拴在牛舍角落，最多可以吃到草的面積大約是多少平方公尺？`,s:[
  C('看圖','牛可以走到的範圍是什麼形狀？',`${Q3} 圓的扇形`,[['1 個圓','牛舍擋住了一個直角的範圍。'],[`${H1} 圓`,'牛舍的角只占 90 度。']],'ar','360 − 90 = 270 度，占 3/4。'),
  N('圓面積',`半徑 ${L} 公尺的圓面積是多少？`,`${L} × ${L} × 3.14 = {} 平方公尺`,c,`${L*L} × 3.14。`,pm(L*L),'',[[2*L*pi,`這是周長，面積要用 ${L} × ${L}。`]]),
@@ -320,7 +321,15 @@ const W=[
  N('剩下的繩子','繞過後還剩多少公尺？',`${L} − ${h} = {} 公尺`,e,'繩長減掉牆長。',`${L} − ${h} = ${e}`,'r'),
  N('大扇形',`半徑 ${L} 公尺的 ${Q3} 圓面積。`,`${L} × ${L} × 3.14 × ${Q3} = {} 平方公尺`,b*pi,`${L*L} × 3/4 = ${Z(b)}。`,pm(b),'bg',[[L*L*pi,'這是整個圓，還要乘以 3/4。']]),
  N('小扇形',`半徑 ${e} 公尺的 ${Q1} 圓面積。`,`${e} × ${e} × 3.14 × ${Q1} = {} 平方公尺`,x*pi,`${e*e} ÷ 4 = ${Z(x)}。`,pm(x),'sm',[[4*x*pi,'這是整個圓，還要乘以 1/4。']]),
- N('合計','全部加起來。',`${Z(b*pi)} + ${Z(x*pi)} = {} 平方公尺`,(b+x)*pi,'小數點對齊。',`${Z(b*pi)} + ${Z(x*pi)} = ${Z((b+x)*pi)}`,'')],k:'每一面牆都要和繩長比一比，決定要不要轉彎。'}}}]}];
+ N('合計','全部加起來。',`${Z(b*pi)} + ${Z(x*pi)} = {} 平方公尺`,(b+x)*pi,'小數點對齊。',`${Z(b*pi)} + ${Z(x*pi)} = ${Z((b+x)*pi)}`,'')],k:'每一面牆都要和繩長比一比，決定要不要轉彎。'}}},
+{g:'cow3',n:'金牛大王',d:{w:8,h:6,L:10},v:[{w:10,h:8,L:14},{w:6,h:4,L:8},{w:10,h:6,L:12},{w:12,h:10,L:16},{w:12,h:8,L:14},{w:16,h:12,L:20},{w:10,h:8,L:12},{w:14,h:8,L:16},{w:14,h:12,L:20}],f({w,h,L}){const e=L-h,g=L-w,b=L*L*3/4,x=(e*e+g*g)/4;return{a:`牛舍長 ${w} 公尺、寬 ${h} 公尺，繩子長 ${L} 公尺，牛拴在牛舍角落，最多可以吃到草的面積大約是多少平方公尺？`,s:[
+ C('看圖','繩子會繞過哪些牆？','兩面牆都會繞過',[[`只繞過 ${h} 公尺的牆`,`${L} 公尺也比 ${w} 公尺長，另一面牆也繞得過去。`],[`只繞過 ${w} 公尺的牆`,`${L} 公尺也比 ${h} 公尺長，另一面牆也繞得過去。`]],'tn',`${L} 比 ${w} 和 ${h} 都大，兩邊都會轉彎。`),
+ C('看圖','牛走的範圍是由哪些扇形組成的？',`1 個 ${Q3} 圓和 2 個 ${Q1} 圓`,[[`1 個 ${Q3} 圓和 1 個 ${Q1} 圓`,'兩邊的牆角都會轉彎，再拉拉看牛。'],[`3 個 ${Q1} 圓`,'還沒轉彎時，牛舍只擋住一個直角，大扇形不只 90 度。']],'sm','一個大扇形，兩邊的牆角再各轉出一個小扇形。'),
+ N('剩下的繩子',`繞過 ${h} 公尺的牆，還剩多少公尺？`,`${L} − ${h} = {} 公尺`,e,'繩長減掉牆長。',`${L} − ${h} = ${e}`,'r'),
+ N('剩下的繩子',`繞過 ${w} 公尺的牆，還剩多少公尺？`,`${L} − ${w} = {} 公尺`,g,'繩長減掉牆長。',`${L} − ${w} = ${g}`,'r2'),
+ N('大扇形',`半徑 ${L} 公尺的 ${Q3} 圓面積。`,`${L} × ${L} × 3.14 × ${Q3} = {} 平方公尺`,b*pi,`${L*L} × 3/4 = ${Z(b)}。`,pm(b),'bg',[[L*L*pi,'這是整個圓，還要乘以 3/4。']]),
+ N('兩個小扇形',`半徑 ${e} 公尺和 ${g} 公尺的 ${Q1} 圓，面積合起來是多少？`,`(${e}×${e} + ${g}×${g}) × 3.14 × ${Q1} = {} 平方公尺`,x*pi,`先算 ${e*e} + ${g*g} = ${e*e+g*g}，再除以 4。`,pm(x),'sm',[[4*x*pi,'這是兩個整圓，還要乘以 1/4。'],[e*e/4*pi,'還有另一個小扇形沒加。'],[g*g/4*pi,'還有另一個小扇形沒加。']]),
+ N('合計','全部加起來。',`${Z(b*pi)} + ${Z(x*pi)} = {} 平方公尺`,(b+x)*pi,'小數點對齊。',`${Z(b*pi)} + ${Z(x*pi)} = ${Z((b+x)*pi)}`,'')],k:'繩子比兩面牆都長，兩邊都會轉彎，一共 3 個扇形。'}}}]}];
 function gcd0(a,b){return b?gcd0(b,a%b):a}
 const fx=v=>typeof v=='string'?v.replace(/(\d+|圓心角度數|圓心角)\/(\d+)/g,(_,a,b)=>F(a,b)):v;
 const Q=[];W.forEach((w,i)=>w.q.forEach((q,j)=>{q.w=i;q.i=Q.length;q.c=w.b[j%w.b.length];q.base=G[q.g](q.d);Q.push(q)}));
@@ -337,40 +346,40 @@ const pk=()=>S.n?`${S.q}v${S.n}`:S.q;
 let uid=0;
 const bg=(w,vb='0 0 800 500')=>`<defs><linearGradient id="sk${++uid}" x2="0" y2="1"><stop stop-color="${w.s[0]}"/><stop offset="1" stop-color="${w.s[1]}"/></linearGradient></defs><rect width="800" height="500" fill="url(#sk${uid})"/><circle cx="600" cy="130" r="92" fill="#fff" opacity=".28"/><circle cx="600" cy="130" r="64" fill="#fff" opacity=".5"/><circle cx="120" cy="560" r="270" fill="${w.g[0]}"/><circle cx="690" cy="590" r="300" fill="${w.g[0]}"/><path d="M690 290a300 300 0 0 1 300 300h-120a300 300 0 0 0-180-300" fill="#fff" opacity=".12"/><circle cx="410" cy="690" r="330" fill="${w.g[1]}"/><path d="M410 360a330 330 0 0 1 330 330h-90a330 330 0 0 0-240-330" fill="#fff" opacity=".1"/><path d="M0 440Q200 405 400 436T800 430V500H0Z" fill="${w.g[2]}"/>`;
 /* ---------- 拉牛繩 ----------
-   t 是牛走過的角度：0～270 繞著綁繩子的牆角 p，270 以上繩子轉彎、改繞下一個牆角 c；lo、hi 是走過的範圍 */
-const ropeMax=o=>o.c?360:270,ropeOf=q=>S.q===q.i&&S.v=='battle'?(S.rp??={t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0}):{t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0};
-const tip=(o,t)=>t<=270?P(...o.p,o.r,o.A-t):P(...o.c,o.e,o.B-t+270);
-function ropeAt(q){const o=q.fig.rope,{t,lo,hi,on}=ropeOf(q),[x,y]=tip(o,t),bend=t>270,[cx,cy]=bend?o.c:o.p,W=(p,r,a,b)=>b-a<.5?'M0 0':sec(...p,r,a,b),hide=v=>v?'visible':'hidden';
- const m=P(...o.p,o.r*(o.A==270?.68:.55),o.A-t),n=[(o.p[1]-y)/o.r*14,(x-o.p[0])/o.r*14],f=x<cx-1?-1:1,b1=P(...o.p,o.r*.45,o.A-135),b2=o.c?P(...o.c,o.e>34?o.e*.55:o.e+13,o.B-45):[0,0];
- return{r1:{d:W(o.p,o.r,o.A-Math.min(hi,270),o.A-Math.min(lo,270))},r2:{d:o.c?W(o.c,o.e,o.B-Math.max(hi,270)+270,o.B-Math.max(lo,270)+270):'M0 0'},
-  rl:{d:`M${o.p}${bend?'L'+o.c:''}L${x} ${y}`},rt:{x:m[0]+n[0],y:m[1]+n[1],visibility:hide(!bend)},cowgrip:{transform:`translate(${x} ${y})`},cowdir:{transform:`scale(${f} 1)`},ring:{visibility:hide(!on)},
-  b1:{transform:`translate(${b1})`,visibility:hide(lo<.5&&hi>=270)},b2:{transform:`translate(${b2})`,visibility:hide(o.c&&hi>359.5)}}}
+   t 是牛走過的角度：0～270 繞著綁繩子的牆角 p，270 以上改繞下一個牆角 c，0 以下改繞另一邊的牆角 c2；lo、hi 是走過的範圍 */
+const ropeMax=o=>o.c?360:270,ropeMin=o=>o.c2?-90:0,ropeOf=q=>S.q===q.i&&S.v=='battle'?(S.rp??={t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0}):{t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0};
+const tip=(o,t)=>t<0?P(...o.c2,o.e2,o.A-t):t<=270?P(...o.p,o.r,o.A-t):P(...o.c,o.e,o.B-t+270);
+function ropeAt(q){const o=q.fig.rope,{t,lo,hi,on}=ropeOf(q),[x,y]=tip(o,t),bend=t>270?o.c:t<0?o.c2:0,[cx]=bend||o.p,W=(p,r,a,b)=>b-a<.5?'M0 0':sec(...p,r,a,b),hide=v=>v?'visible':'hidden';
+ const m=P(...o.p,o.r*(o.A==270?.68:.55),o.A-t),n=[(o.p[1]-y)/o.r*14,(x-o.p[0])/o.r*14],f=x<cx-1?-1:1,b1=P(...o.p,o.r*.45,o.A-135),out=(c,e,a)=>P(...c,e>34?e*.55:e+13,a),b2=o.c?out(o.c,o.e,o.B-45):[0,0],b3=o.c2?out(o.c2,o.e2,o.A+45):[0,0];
+ return{r1:{d:W(o.p,o.r,o.A-Math.max(0,Math.min(hi,270)),o.A-Math.max(0,Math.min(lo,270)))},r2:{d:o.c?W(o.c,o.e,o.B-Math.max(hi,270)+270,o.B-Math.max(lo,270)+270):'M0 0'},r3:{d:o.c2?W(o.c2,o.e2,o.A-Math.min(hi,0),o.A-Math.min(lo,0)):'M0 0'},
+  rl:{d:`M${o.p}${bend?'L'+bend:''}L${x} ${y}`},rt:{x:m[0]+n[0],y:m[1]+n[1],visibility:hide(!bend)},cowgrip:{transform:`translate(${x} ${y})`},cowdir:{transform:`scale(${f} 1)`},ring:{visibility:hide(!on)},
+  b1:{transform:`translate(${b1})`,visibility:hide(lo<.5&&hi>=270)},b2:{transform:`translate(${b2})`,visibility:hide(o.c&&hi>359.5)},b3:{transform:`translate(${b3})`,visibility:hide(o.c2&&lo<-89.5)}}}
 function rope(q){const a=ropeAt(q),A=(c,x='')=>`class="${c}" ${x} ${Object.entries(a[c]).map(([k,v])=>`${k}="${v}"`).join(' ')}`,num=(c,n,k)=>`<g ${A(c)}><circle r="11" fill="${k}" stroke="#35173f" stroke-width="2"/><text y="1" style="font-size:16px;stroke-width:0">${n}</text></g>`;
- return{under:`<path ${A('r1')} fill="#9bd24a"/><path ${A('r2')} fill="#ffc247" stroke="#35173f" stroke-width="2"/>`,
-  over:`${num('b1',1,'#d8f0ae')}${num('b2',2,'#ffe3a3')}<path ${A('rl')} fill="none" stroke="#7a3e12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text ${A('rt')}>${U(q.fig.rope.L,'m')}</text><g ${A('cowgrip')}><circle r="26" fill="#fff" fill-opacity="0"/><g ${A('cowdir')}><svg x="-15" y="-20" width="48" height="36" viewBox="-6 0 284 214" style="overflow:visible">${mon(q)}</svg><circle ${A('ring')} cx="9" cy="-2" r="25" fill="none" stroke="#e02f4b" stroke-width="3" stroke-dasharray="6 5"/></g></g>`}}
+ return{under:`<path ${A('r1')} fill="#9bd24a"/><path ${A('r2')} fill="#ffc247" stroke="#35173f" stroke-width="2"/><path ${A('r3')} fill="#ff9dbb" stroke="#35173f" stroke-width="2"/>`,
+  over:`${num('b1',1,'#d8f0ae')}${num('b2',2,'#ffe3a3')}${num('b3',3,'#ffd3e0')}<path ${A('rl')} fill="none" stroke="#7a3e12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text ${A('rt')}>${U(q.fig.rope.L,'m')}</text><g ${A('cowgrip')}><circle r="26" fill="#fff" fill-opacity="0"/><g ${A('cowdir')}><svg x="-15" y="-20" width="48" height="36" viewBox="-6 0 284 214" style="overflow:visible">${mon(q)}</svg><circle ${A('ring')} cx="9" cy="-2" r="25" fill="none" stroke="#e02f4b" stroke-width="3" stroke-dasharray="6 5"/></g></g>`}}
 /* 更新畫面上每一張牛繩圖（題目、放大圖、計算紙）和說明 */
 function ropeDraw(){const q=cq(),o=q.fig.rope;$('ropeb').hidden=$('ropeb2').hidden=!o;if(!o)return;const a=ropeAt(q);
  for(const c in a)document.querySelectorAll('.fig .'+c).forEach(e=>{for(const k in a[c])e.setAttribute(k,a[c][k])});
- const{t,lo,hi,on}=ropeOf(q),M=ropeMax(o),end=lo<.5&&hi>M-.5;
- const say=!on?'拉著牛走走看，牠的範圍是幾個扇形？':end?(o.c?'走完了！一共 2 個扇形，半徑一大一小。':'走完了！一共 1 個扇形。'):t<.5||t>M-.5?'到牆邊了，繞不過去。往另一邊走走看。':t>270?'繩子碰到牆角轉彎了，剩下的繩子走出第 2 個扇形。':'拉緊繩子繞著牆角走，走出第 1 個扇形。';
+ const{t,lo,hi,on}=ropeOf(q),M=ropeMax(o),m0=ropeMin(o),end=lo<m0+.5&&hi>M-.5;
+ const say=!on?'拉著牛走走看，牠的範圍是幾個扇形？':end?(o.c2?'走完了！一共 3 個扇形，半徑都不一樣。':o.c?'走完了！一共 2 個扇形，半徑一大一小。':'走完了！一共 1 個扇形。'):t<m0+.5||t>M-.5?'到牆邊了，繞不過去。往另一邊走走看。':t>270||t<0?(o.c2?'繩子碰到牆角轉彎了，剩下的繩子又走出一個新的扇形。':'繩子碰到牆角轉彎了，剩下的繩子走出第 2 個扇形。'):'拉緊繩子繞著牆角走，走出第 1 個扇形。';
  document.querySelectorAll('.ropet').forEach(e=>{if(e.textContent!=say)e.textContent=say})}
-function ropeGo(t){const q=cq(),o=q.fig.rope,M=ropeMax(o),R=ropeOf(q);if(t<=4)t=0;if(t>=M-4)t=M;R.on=1;R.t=t;R.lo=Math.min(R.lo,t);R.hi=Math.max(R.hi,t);ropeDraw()}
+function ropeGo(t){const q=cq(),o=q.fig.rope,M=ropeMax(o),m0=ropeMin(o),R=ropeOf(q);if(t<=m0+4)t=m0;if(t>=M-4)t=M;R.on=1;R.t=t;R.lo=Math.min(R.lo,t);R.hi=Math.max(R.hi,t);ropeDraw()}
 let grip=null,walk=0,dragged=0;
 addEventListener('touchstart',e=>{if(e.target.closest?.('.cowgrip'))e.preventDefault()},{passive:false}); // 拉牛時頁面不要跟著捲
 addEventListener('pointerdown',e=>{dragged=0;const g=e.target.closest?.('.cowgrip');if(!g||S.v!='battle'||g.closest('#ref'))return;cancelAnimationFrame(walk);
  const v=g.closest('svg.fig'),p=ropePt(v,e),c=tip(cq().fig.rope,ropeOf(cq()).t);grip={v,id:e.pointerId,dx:c[0]-p[0],dy:c[1]-p[1]};dragged=1});
 const ropePt=(v,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse());return[p.x,p.y]};
 addEventListener('pointermove',e=>{if(!grip||e.pointerId!=grip.id||!grip.v.isConnected)return;const o=cq().fig.rope,R=ropeOf(cq()),[a,b]=ropePt(grip.v,e),x=a+grip.dx,y=b+grip.dy;
- let m=1e9,k=R.t;for(let t=Math.max(0,R.t-70);t<=Math.min(ropeMax(o),R.t+70);t++){const c=tip(o,t),d=Math.hypot(c[0]-x,c[1]-y);if(d<m-.01){m=d;k=t}}ropeGo(k)}); // 只找附近的位置，牛不會穿過牛舍
+ let m=1e9,k=R.t;for(let t=Math.max(ropeMin(o),R.t-70);t<=Math.min(ropeMax(o),R.t+70);t++){const c=tip(o,t),d=Math.hypot(c[0]-x,c[1]-y);if(d<m-.01){m=d;k=t}}ropeGo(k)}); // 只找附近的位置，牛不會穿過牛舍
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(grip&&e.pointerId==grip.id)grip=null});
 addEventListener('click',e=>{if(dragged){dragged=0;if(e.target.closest?.('#figb')){e.stopPropagation();e.preventDefault()}}
- if(!e.target.closest?.('.ropego'))return;const me=S,q=cq(),o=q.fig.rope,M=ropeMax(o),R=ropeOf(q),a=R.t;cancelAnimationFrame(walk);R.lo=R.hi=a;
- if(calm.matches){ropeGo(0);return ropeGo(M)}const t0=performance.now(),A=a*7,B=M*11;const f=n=>{if(S!=me||S.v!='battle')return;const u=n-t0;ropeGo(u<A?a-u/7:Math.min(M,(u-A)/11));if(u<A+B)walk=requestAnimationFrame(f)};walk=requestAnimationFrame(f)},true);
+ if(!e.target.closest?.('.ropego'))return;const me=S,q=cq(),o=q.fig.rope,M=ropeMax(o),m0=ropeMin(o),R=ropeOf(q),a=R.t;cancelAnimationFrame(walk);R.lo=R.hi=a;
+ if(calm.matches){ropeGo(m0);return ropeGo(M)}const t0=performance.now(),A=(a-m0)*7,B=(M-m0)*11;const f=n=>{if(S!=me||S.v!='battle')return;const u=n-t0;ropeGo(u<A?a-u/7:Math.min(M,m0+(u-A)/11));if(u<A+B)walk=requestAnimationFrame(f)};walk=requestAnimationFrame(f)},true);
 const fig=(q,h)=>{const g=q.fig,H=h&&g.h[h],o=g.rope&&rope(q);return `<svg class="fig" viewBox="${g.v.join(' ')}" role="img" aria-label="題目圖形"><path d="${g.d}" fill="#8fd2e6" fill-rule="evenodd" stroke="#35173f" stroke-width="3"/>${o?o.under:''}${H?`<path class="hl" d="${H[1]}" fill-rule="evenodd" ${H[0]=='s'?'fill="none" stroke="#e02f4b" stroke-width="6" stroke-linecap="round"':'fill="#ff7a59" fill-opacity=".75" stroke="#e02f4b" stroke-width="3"'}/>`:''}${g.x}${o?o.over:''}</svg>`};
 const eye=(x,y,r,sh)=>sh?`<circle cx="${x}" cy="${y}" r="${r*.55}" fill="#fff" opacity=".85"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35173f" stroke-width="3"/><circle cx="${x-r*.2}" cy="${y+r*.15}" r="${r*.52}" fill="#35173f"/><circle cx="${x-r*.4}" cy="${y-r*.12}" r="${r*.18}" fill="#fff"/>`;
 function mon(q,sh){const g=Q[q.i].base,id='c'+(++uid),K=sh?'#00000066':'#35173f';
  /* 牛：側身站著、頭轉向正面，近遠各兩隻腳，加上牛蹄和尾巴 */
- if(g.cow){const f=q.c=='#f3f0ea',K=sh?'#000':'#35173f',c=sh?K:q.c,w=sh?0:4,far=sh?K:({'#a9633f':'#7d452b','#7b4a86':'#573061'})[c]||'#c9c0c4';
+ if(g.cow){const f=q.c=='#f3f0ea',K=sh?'#000':'#35173f',c=sh?K:q.c,w=sh?0:4,far=sh?K:({'#a9633f':'#7d452b','#7b4a86':'#573061','#e6a93c':'#b57d1d'})[c]||'#c9c0c4';
   const leg=(x,y,h,k)=>`<path d="M${x-12} ${y}h24l-3 ${h}h-18Z" fill="${k}"/><path d="M${x-11.4} ${y+3}L${x-9} ${y+h}M${x+11.4} ${y+3}L${x+9} ${y+h}" stroke="${K}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x-10} ${y+h-2}h20l3 13h-26Z" fill="${K}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const body='M92 58H206Q246 58 246 102V122Q246 160 208 160H100Q64 160 64 120V86Q64 58 92 58Z';
   return `<svg viewBox="-6 0 284 214" aria-hidden="true"${sh?' opacity=".4"':''}><path d="M240 80Q268 88 260 134" fill="none" stroke="${K}" stroke-width="${sh?9:12}" stroke-linecap="round"/>${sh?'':`<path d="M240 80Q268 88 260 134" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`}<path d="M259 126q17 18 4 38q-19-14-4-38Z" fill="${f||sh?K:far}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round"/>
@@ -431,7 +440,8 @@ const LORE=[
 '三張臉三個樣，每張都說自己最大。別被亮亮的地方騙了，也看看空白的地方。',
 '守著牛舍角落的衛兵，被繩子拴著還是很能吃。牆擋住的地方，牠可吃不到。',
 '換了更長的繩子，得意得不得了。繩子碰到牆角會轉彎，牠的地盤也跟著變大。',
-'牛舍最後的大魔王！四面牆長短不一，繩子到哪裡轉彎，只有細心的人看得出來。'];
+'牛舍的大魔王！四面牆長短不一，繩子到哪裡轉彎，只有細心的人看得出來。',
+'全身金光閃閃的牛舍大王，牠的繩子比兩面牆都長。往左走、往右走，都會有新發現。'];
 let introT=0,introS;
 function intro(){const q=cq();$('inbg').innerHTML=bg(W[q.w]);$('indark').innerHTML=mon(q,1);$('inmon').innerHTML=mon(q);$('instage').querySelectorAll('svg').forEach(v=>v.setAttribute('preserveAspectRatio','xMidYMax'));$('instage').style.setProperty('--in','i'+q.w);
  $('intag').textContent=`${W[q.w].t}・第 ${q.i+1} 隻${S.n?`・第 ${S.n+1} 次對決`:''}`;$('inn').textContent=q.n;$('intxt').textContent=LORE[q.i];
@@ -525,7 +535,7 @@ function score(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done
 function win(){const q=cq(),n=score();hud();$('mon').className='dead';fxStop();cheer();$('figb').innerHTML=fig(q);
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
- $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>26 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
+ $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>${Q.length} 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
 /* ---------- 算式填空：把算式裡的數字換成空格 ----------
    只留下 3.14、360、分子的 1 和運算符號。每格 {v 正確的數, l 在等號左邊, ans 答案格}，s.t 是切開的算式 */
 function cloze(s){if(s.B)return s;const x=s.x,e=x.indexOf(' = '),many=(x.match(/×\d/g)||[]).length>1;let p=0;s.B=[];s.t=[];
