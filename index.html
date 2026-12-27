@@ -21,10 +21,10 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 
 <main id="home">
 <style>
-.hero{position:relative;overflow:hidden;color:#3d1f47;min-height:min(620px,86vh);display:grid;grid-template-rows:auto auto auto auto auto 1fr;justify-items:center;text-align:center;padding:36px 16px 0;isolation:isolate}
+.hero{position:relative;overflow:hidden;color:#3d1f47;min-height:min(620px,86vh);display:grid;grid-template-rows:auto auto auto auto auto auto 1fr;justify-items:center;text-align:center;padding:36px 16px 0;isolation:isolate}
 .hero>svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero h1{font-size:clamp(38px,8vw,64px)}.hero p{margin:10px 0 16px;max-width:30em}
-#parade{grid-row:6;display:flex;align-items:end;justify-content:center;width:min(900px,100%);align-self:end;margin-top:14px}
+#topb{margin-top:12px;background:#ffd24a;color:#35173f}#parade{grid-row:7;display:flex;align-items:end;justify-content:center;width:min(900px,100%);align-self:end;margin-top:14px}
 #parade svg{flex:1;min-width:0;height:min(34vh,28vw,250px)}#parade svg:nth-child(2){flex:1.4;height:min(44vh,42vw,340px)}
 .world{padding:34px max(4vw,16px) 40px;color:#fff}
 .world>div{max-width:1240px;margin:auto}.world h2{font-size:30px}.world p{margin:4px 0 18px}
@@ -37,7 +37,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 </style>
 <section class="hero"><svg class="bg" id="herobg" preserveAspectRatio="xMidYMax slice"></svg>
 <h1>怪獸討伐記</h1><p>數學題目都變成怪獸了！看懂題目、一步一步算對，每解開一題就擊敗一隻。</p>
-<button class="go" id="start">出發</button><p id="prog" style="font-weight:700"></p><div id="acct" hidden></div>
+<button class="go" id="start">出發</button><p id="prog" style="font-weight:700"></p><div id="acct" hidden></div><button class="lite" id="topb" hidden>排行榜 前 10 名</button>
 <div id="parade"></div></section>
 <div id="worlds"></div>
 </main>
@@ -78,6 +78,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}#keys button{background:var(--key);font-size:23px;min-height:clamp(46px,6vh,64px);padding:0}
 #keys .go{grid-column:span 2;font-size:20px;background:var(--go)}
 .opts{display:grid;gap:9px;margin-top:10px}.opt{background:var(--key);padding:11px 14px;text-align:left;line-height:1.45}.opt:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+#topl{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}#topl li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 14px 7px 8px;border-radius:12px;background:var(--key);font-weight:700}#topl i{font-style:normal;font-weight:900;width:36px;height:36px;line-height:36px;border-radius:50%;text-align:center}#topl .r1{background:#ffc93c;color:#35173f}#topl .r2{background:#cfd6e2;color:#35173f}#topl .r3{background:#e6a06a;color:#35173f}#topl .me{outline:3px solid var(--go)}#topl span{text-align:right;line-height:1.25}#topl small{display:block;font-weight:500;font-size:14px;color:var(--soft)}#topn{margin:0 0 14px;font-weight:700}
 .pur{white-space:nowrap}#shop h2{margin-bottom:6px}#shopl{display:grid;gap:10px;margin:14px 0}#shopl button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--key);padding:12px 16px;line-height:1.4}#shopl small{font-size:15px;font-weight:500;color:var(--soft);grid-column:1}#shopl b{grid-area:1/2/3/3;align-self:center;font-size:19px;white-space:nowrap}#shopl button:disabled{opacity:.55;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #paper{width:min(1500px,98vw);height:97vh;max-width:none;max-height:none;padding:8px;overflow:hidden;overscroll-behavior:contain}#paper[open]{display:flex;flex-direction:column;gap:8px}
@@ -128,6 +129,7 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <div id="win" hidden></div></section>
 </main>
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
+<dialog id="top" aria-labelledby="toph"><h2 id="toph">排行榜 前 10 名</h2><p>依照收集到的星星排名，一樣多時看打敗怪獸的次數。</p><ol id="topl"></ol><p id="topn" role="status"></p><button class="go" data-x>關閉</button></dialog>
 <dialog id="shop" aria-labelledby="shoph"><h2 id="shoph">用星星換提示</h2><p id="shopn"></p><div id="shopl"></div><button class="lite" data-x>先自己想想</button></dialog>
 <dialog id="big"><div></div><div id="ropeb2" class="ropeb" hidden><span class="ropet"></span><button class="ropego">牛走一圈</button></div><button class="go" data-x>關閉</button></dialog>
 <dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
@@ -669,6 +671,14 @@ function offers(){const s=cq().s[S.k];if(!s)return[];
  const old=S.paid?.[S.k];return[{c:old?0:1,t:'計算小幫手',d:old?'換過了，可以再看一次':'告訴你怎麼算、答案大概長怎樣',f(){(S.paid??={})[S.k]=1;msg(`這樣算：${nearly(s)}<br>${tease(s)}`,'g')}}]}
 function shop(){const n=purse(),O=offers();$('shopn').innerHTML=`你有 <b>${n} 顆星星</b>可以用。`+(n?'':'打敗怪獸就能得到星星，重打一隻也有 1 顆。');
  $('shopl').innerHTML=O.length?O.map((o,i)=>`<button data-buy="${i}" ${o.c>n?'disabled':''}>${o.t}<small>${o.c>n?`還差 ${o.c-n} 顆星星`:o.d}</small><b>${o.c?`★ ${o.c}`:'免費'}</b></button>`).join(''):'<p>這一步只剩兩個選項了，看看圖再想一想。</p>'}
+/* ---------- 排行榜 ----------
+   分數＝星星數 × 10000 ＋ 打敗總次數，存在 Firestore 的 board，只有登入的學生看得到 */
+const rating=()=>Object.values(done).reduce((a,b)=>a+b,0)*10000+Math.min(9999,Object.values(wins).reduce((a,b)=>a+b,0));
+on('topb',async()=>{const G=window.circleGame,L=$('topl'),n=$('topn'),mine=Math.floor(rating()/10000);L.innerHTML='';$('top').showModal();
+ if(!G.board){n.textContent='登入以後就能看排行榜，也會把你的星星排進去。';return}n.textContent='讀取中…';
+ try{const R=await G.board();if(!$('top').open)return;L.innerHTML=R.map(r=>{const k=1+R.filter(o=>o.score>r.score).length;return`<li class="${r.me?'me':''}"><i class="r${k}">${k}</i><div>${r.cls} 班 ${r.seat} 號${r.me?'（我）':''}</div><span>★ ${Math.floor(r.score/10000)}<small>打敗 ${r.score%10000} 次</small></span></li>`}).join('');
+  const last=R.length<10?0:Math.floor(R[R.length-1].score/10000);n.textContent=!R.length?'還沒有人上榜，快去打敗第一隻怪獸！':R.some(r=>r.me)?'你上榜了！':!mine?'打敗怪獸拿到星星，就能上榜。':`你有 ${mine} 顆星星，${last>mine?`再 ${last-mine} 顆就追上第 10 名。`:'就快上榜了！'}`}
+ catch(e){n.textContent=e?.code=='permission-denied'?'老師還沒開放排行榜。':'現在連不上，等一下再試。'}});
 on('shopb',()=>{if(S.lock||!cq().s[S.k])return;shop();$('shop').showModal()});
 $('shopl').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled||S.lock||!$('shop').open)return;const o=offers()[b.dataset.buy];if(!o||o.c>purse())return;$('shop').close();
  if(o.c){spent+=o.c;save();cloud?.win({x:{s:spent}});beep(880,660)}o.f();purseUI()});
@@ -922,7 +932,7 @@ ${q.s.map(t=>'- '+t.n+'：'+plain(t.ok||t.x.replace('{}',t.a))).join('\n')}
 /* 手寫檢查需要 Claude；放在一般網站時隱藏按鈕 */
 /* 看網址判斷，不看 window.claude，免得載入較慢時把按鈕誤藏 */
 const site=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-$('check').hidden=site;
+$('check').hidden=site;$('topb').hidden=!site;
 on('check',check);on('hidem',()=>{showM=!showM;red()});on('chk',e=>{if(e.target.id=='chkx'){ctl?.abort();$('chk').hidden=true}});
 const undo=()=>{lift();L().pop();paint();keep()};on('undo',undo);
 on('clr',()=>{lift();if(live(L()).length){L().push({c:'x',p:[]});delete marks[pk()];$('chk').hidden=true;paint();red();keep()}});
@@ -937,7 +947,7 @@ $('herobg').setAttribute('viewBox','0 0 800 500');$('scbg').setAttribute('viewBo
 $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
 /* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
-window.circleGame={get done(){return pack(done,wins,spent)},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
-if(site)import('./auth.js?v=2').catch(()=>{});
+window.circleGame={board:null,get score(){return rating()},get done(){return pack(done,wins,spent)},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
+if(site)import('./auth.js?v=3').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>

@@ -65,7 +65,7 @@ function start() {
   const reset = () => { form.reset(); $('lg-pw').type = $('lg-pw2').type = 'password'; setMode('in'); };
   const bar = (text, label, act, warn) => { const t = el('span', { textContent: text }); if (warn) t.dataset.warn = '1'; acct.replaceChildren(t, el('button', { textContent: label, onclick: act })); acct.hidden = false; };
   let guesting = false;
-  const asGuest = () => { if (guesting) return; guesting = true; current = null; game.use('', null, null); bar('訪客模式', '登入或註冊', () => { session.set('circle-guest', ''); guesting = false; reset(); open(); }); };
+  const asGuest = () => { if (guesting) return; guesting = true; current = null; game.board = null; game.use('', null, null); bar('訪客模式', '登入或註冊', () => { session.set('circle-guest', ''); guesting = false; reset(); open(); }); };
 
   tabIn.onclick = () => setMode('in'); tabUp.onclick = () => setMode('up');
   show.onchange = () => { $('lg-pw').type = $('lg-pw2').type = show.checked ? 'text' : 'password'; };
@@ -87,8 +87,11 @@ function start() {
     // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起和用掉的星星收在 x 裡，例如 { 27: 次數×10＋星數, s: 用掉的星星 }
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
+    // 排行榜只放班級、座號、分數；寫不進去也不影響自己的進度
+    const rank = () => { const score = game.score; if (score > 0) D.setDoc(D.doc(db, 'board', id), { ...base(), score }).catch(() => {}); };
+    const board = async () => (await D.getDocs(D.query(D.collection(db, 'board'), D.orderBy('score', 'desc'), D.limit(10)))).docs.map(d => ({ ...d.data(), me: d.id === id }));
     const hooks = {
-      win: entry => write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })),
+      win: entry => { write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })); rank(); },
     };
     let done = local, warn = '';
     try {
@@ -105,7 +108,7 @@ function start() {
       if (!cloud || old || flag.get(id)) write(() => D.setDoc(ref, { ...base(), done }));
     } catch (e) { warn = e?.code === 'permission-denied' ? '資料庫規則未設定' : '目前離線'; flag.set(id, true); }
     if (!still()) return;
-    session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); status(warn);
+    session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); game.board = board; rank(); status(warn);
   }
   async function leave() {
     try { await fb.U.signOut(fb.auth); } catch { bar('登出沒有成功，請關掉其他分頁再試', '登出', leave, true); return; }
@@ -135,7 +138,7 @@ function start() {
     if (watching) return; watching = true;
     fb.U.onAuthStateChanged(fb.auth, user => {
       if (user) { enter(user); return; }
-      const was = current; current = null;
+      const was = current; current = null; game.board = null;
       if (session.get('circle-guest')) return asGuest();
       if (was) game.use('', null, null);
       acct.hidden = true; reset(); open();
