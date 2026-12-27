@@ -62,7 +62,9 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #figb{background:#fffdf8;color:#35173f;border-radius:16px;padding:6px;width:100%;display:block;box-shadow:0 4px 0 #3d1f4755}
 #figb svg{width:100%;height:auto;max-height:35vh;display:block}#big svg{width:100%;height:100%;display:block}
 .fig text{font:900 18px "Chiron GoRound TC","PingFang TC","Noto Sans CJK TC",sans-serif;fill:#25122c;text-anchor:middle;dominant-baseline:central;stroke:#fffdf8;stroke-width:5px;paint-order:stroke}
-.fig path,.fig circle{vector-effect:non-scaling-stroke}
+.cowgrip{cursor:grab;touch-action:none}.ring{animation:gl 1.3s ease-in-out infinite}.ropeb{display:flex;align-items:center;gap:10px;background:#fff6ea;color:#35173f;border-radius:12px;padding:5px 6px 5px 14px;margin-top:8px;font-size:16px;font-weight:700;line-height:1.35}.ropeb[hidden]{display:none}.ropet{flex:1}.ropeb button{flex:none;background:var(--go);color:#fff;padding:4px 14px;font-size:16px}#big .ropeb{margin:0 0 12px;border:2px solid #dcc9c4}
+#figw{display:flex;flex-direction:column;min-height:0}#figb{flex:1;min-height:0}
+.fig path,.fig circle{vector-effect:non-scaling-stroke}.fig .cowgrip svg *{vector-effect:none}
 .hl{animation:gl 1.3s ease-in-out infinite}@keyframes gl{50%{opacity:.55}}
 #panel{display:block;padding:12px max(14px,2vw) 24px;max-width:760px;width:100%;align-self:start}#play{display:flex;flex-direction:column}#log{order:3}#play .row{order:2}
 #ask{font-size:clamp(17px,2.2vw,21px);font-weight:700;line-height:1.45}
@@ -107,7 +109,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 #incard{justify-self:center;width:min(620px,calc(100vw - 24px));margin-bottom:max(14px,env(safe-area-inset-bottom));padding:16px 20px 20px;background:var(--card);border-radius:20px;text-align:center;animation:icd .45s 1.35s cubic-bezier(.2,.9,.3,1.1) backwards}@keyframes icd{from{opacity:0;transform:translateY(60px)}}
 #intag{color:var(--soft);font-size:16px}#inn{font-size:clamp(28px,5vw,40px);line-height:1.25;margin:2px 0 6px}#intxt{font-size:19px;line-height:1.6;margin-bottom:14px;text-wrap:balance}#ingo{width:min(320px,100%);font-size:21px}
 @media(max-height:480px) and (orientation:landscape){#intro[open]{grid-template:minmax(0,1fr)/1fr 1fr}#incard{align-self:center;width:auto;margin:12px 16px 12px 0}}
-dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{margin:0}#big>div{height:min(76vh,96vw,820px);background:#fffdf8;border-radius:14px;margin-bottom:12px}
+dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{margin:0}#big>div:first-child{height:min(76vh,96vw,820px);background:#fffdf8;border-radius:14px;margin-bottom:12px}
 @media(min-width:600px) and (orientation:landscape){#battle{display:grid;grid-template:auto 1fr/minmax(0,1.1fr) minmax(0,1fr)}.bar{grid-column:1/-1;padding-block:4px}#scene{--h:clamp(70px,24vh,230px);height:calc(100vh - 52px);position:sticky;top:0;grid-template-rows:var(--h) minmax(0,1fr)}#figw,#figb{height:100%}#figb svg{height:100%;max-height:none}#ask,#foe h2{font-size:clamp(17px,1.7vw,24px)}}
 @media(max-height:480px){.bar button{min-height:40px}#panel{padding-top:8px}#keys button{min-height:44px}.eq{margin-top:2px;line-height:1.7}}
 @media(min-width:1200px) and (min-height:760px){#panel{font-size:19px}#stepq{padding:20px 22px}#stepq h3{font-size:22px}.eq{font-size:28px}#keys button{font-size:27px}#msg,#log{font-size:18px}}
@@ -117,14 +119,14 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <div id="fx" aria-hidden="true"></div><div id="foe"><h2><span id="name"></span><div id="hp"></div></h2><div id="mon"></div>
 <svg id="hero" viewBox="0 0 60 92" aria-hidden="true"><path d="M30 26L14 88M30 26L46 84" stroke="#0c8577" stroke-width="8" stroke-linecap="round"/><path d="M14 88l-2 4M46 84l3 7" stroke="#35173f" stroke-width="4"/><path d="M19 62Q30 70 40 60" stroke="#fff6ea" stroke-width="4" fill="none"/><rect x="26" y="0" width="8" height="12" rx="3" fill="#35173f"/><circle cx="30" cy="24" r="16" fill="#12b5a6"/><path d="M30 8a16 16 0 0 1 0 32a22 22 0 0 0 0-32" fill="#0c8577"/><circle cx="25" cy="23" r="3" fill="#35173f"/><circle cx="35" cy="23" r="3" fill="#35173f"/><path d="M25 30q5 5 10 0" stroke="#35173f" stroke-width="2.5" fill="none"/></svg>
 </div>
-<div id="figw"><button id="figb" aria-label="放大題目圖形"></button></div></section>
+<div id="figw"><button id="figb" aria-label="放大題目圖形"></button><div id="ropeb" class="ropeb" hidden><span class="ropet" role="status"></span><button class="ropego">牛走一圈</button></div></div></section>
 <section id="panel">
 <div id="play"><p id="ask"></p><ul id="log"></ul><div id="stepq"></div>
 <div class="row"><button class="lite" id="hint">給我提示</button><button class="lite" id="padb">計算紙</button></div></div>
 <div id="win" hidden></div></section>
 </main>
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
-<dialog id="big"><div></div><button class="go" data-x>關閉</button></dialog>
+<dialog id="big"><div></div><div id="ropeb2" class="ropeb" hidden><span class="ropet"></span><button class="ropego">牛走一圈</button></div><button class="go" data-x>關閉</button></dialog>
 <dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
 <dialog id="intro" aria-labelledby="inn"><svg class="bg" id="inbg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="instage" aria-hidden="true"><i id="inring"></i><div id="indark"></div><div id="inmon"></div></div><div id="incard"><p id="intag"></p><h2 id="inn"></h2><p id="intxt"></p><button class="go" id="ingo" autofocus>開始戰鬥</button></div></dialog>
 <dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
@@ -178,9 +180,9 @@ leaf:({s})=>({v:[0,0,242,205],d:'M20 35A160 160 0 0 1 180 195A160 160 0 0 1 20 3
 petal:({s})=>({v:[0,-10,232,200],d:pet,x:ln(box(20,20,160))+dot(100,20)+dot(20,100)+dot(180,100)+dot(100,180)+D(20,20,180,20,-34,U(s))+D(180,20,180,180,-50,U(s)),h:{one:['f','M20 20A80 80 0 0 1 100 100A80 80 0 0 1 20 20Z'],sq:['s',box(20,20,80)],q:['f',sec(20,100,80,0,90)],hf:['f','M20 20A80 80 0 0 1 100 100Z'],ar:['f',pet]},b:cir(100,100,62),m:[10,10,180,190],e:[82,118,96],l:[72,128,166]}),
 tri2:({s})=>({v:[-2,0,212,212],d:box(14,14,80)+cir(54,54,40)+hour(114,14,80)+star(64,116,80),x:dash(box(14,14,80)+box(114,14,80)+box(64,116,80))+T(8,8,'①')+T(108,8,'②')+T(52,122,'③')+D(64,196,144,196,18,U(s,'m')),h:{w:['f',cir(54,54,40)+sec(114,54,40,0,180)+sec(194,54,40,180,360)+sec(64,116,40,90,180)+sec(144,116,40,180,270)+sec(144,196,40,270,360)+sec(64,196,40,0,90)],ar:['f',box(14,14,80)+cir(54,54,40)+hour(114,14,80)+star(64,116,80)]},mb:star(10,10,180),m:[5,5,190,205],e:[82,118,92],l:[84,116,150]}),
 /* 牛舍：寬 w、高 h、繩長 L */
-cow8:({w,h,L})=>{const z=64/L,X=rd(w*z),Y=rd(h*z);return{v:[20,22,X+132,Y+101],d:sec(100,96,64,-180,90),x:barn(100,96,X,Y)+T(100+X/2,96+Y*.3,'牛舍')+dash(arc(100,96,64,-180,90))+ln('M100 96L138 45')+dot(100,96)+T(108,62,U(L,'m'))+D(100,96+Y,100+X,96+Y,26,U(w,'m'))+D(100+X,96,100+X,96+Y,-40,U(h,'m')),h:{ar:['f',sec(100,96,64,-180,90)]},cow:1}},
-cow10:({w,h,L})=>{const z=80/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),d=sec(100,100,80,-180,90)+sec(100,100+Y,e,90,180);return{v:[12,12,Math.max(X+140,200),Math.max(180,100+Y+e+8-12)],d,x:barn(100,100,X,Y)+T(100+X/2,100+Y*.3,'牛舍')+dash(arc(100,100,80,-180,90)+arc(100,100+Y,e,90,180))+ln('M100 100L60 31')+dot(100,100)+dot(100,100+Y)+T(66,72,U(L,'m'))+D(100,100,100+X,100,-30,U(w,'m'))+D(100+X,100,100+X,100+Y,-46,U(h,'m'))+T(88,100+Y+e/2+4,'?'),h:{bg:['f',sec(100,100,80,-180,90)],sm:['f',sec(100,100+Y,e,90,180)],r:['s',`M100 ${100+Y}V${100+Y+e}`]},cow:1}},
-cow4:({w,h,L})=>{const z=100/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),x=135-X,y=135-Y,d=sec(135,135,100,0,270)+sec(135,y,e,270,360);return{v:[Math.min(0,x-10),20,245-Math.min(0,x-10),222],d,x:barn(x,y,X,Y)+T(x+X*.42,y+Y/2,'牛舍')+dash(arc(135,135,100,0,270)+arc(135,y,e,270,360))+ln('M135 135L215 75')+dot(135,135)+dot(135,y)+T(203,114,U(L,'m'))+T(151,135-Y/2-(Y<40?8:0),U(h,'m'))+D(x,135,135,135,34,U(w,'m')),h:{bg:['f',sec(135,135,100,0,270)],sm:['f',sec(135,y,e,270,360)],r:['s',`M135 ${y}V${y-e}`]},cow:1}}
+cow8:({w,h,L})=>{const z=64/L,X=rd(w*z),Y=rd(h*z);return{v:[0,12,Math.max(232,X+152),Y+115],rope:{p:[100,96],r:64,A:90,t0:53,L},d:sec(100,96,64,-180,90),x:barn(100,96,X,Y)+T(100+X/2,96+Y*.3,'牛舍')+dash(arc(100,96,64,-180,90))+dot(100,96)+D(100,96+Y,100+X,96+Y,26,U(w,'m'))+D(100+X,96,100+X,96+Y,-40,U(h,'m')),h:{ar:['f',sec(100,96,64,-180,90)]},cow:1}},
+cow10:({w,h,L})=>{const z=80/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),d=sec(100,100,80,-180,90)+sec(100,100+Y,e,90,180);return{v:[-16,2,Math.max(X+168,236),Math.max(200,100+Y+e+20)],rope:{p:[100,100],r:80,A:90,c:[100,100+Y],e,B:180,t0:120,L},d,x:barn(100,100,X,Y)+T(100+X/2,100+Y*.3,'牛舍')+dash(arc(100,100,80,-180,90)+arc(100,100+Y,e,90,180))+dot(100,100)+dot(100,100+Y)+D(100,100,100+X,100,-30,U(w,'m'))+D(100+X,100,100+X,100+Y,-46,U(h,'m'))+T(88,100+Y+e/2+4,'?'),h:{bg:['f',sec(100,100,80,-180,90)],sm:['f',sec(100,100+Y,e,90,180)],r:['s',`M100 ${100+Y}V${100+Y+e}`]},cow:1}},
+cow4:({w,h,L})=>{const z=100/L,X=rd(w*z),Y=rd(h*z),e=rd((L-h)*z),x=135-X,y=135-Y,d=sec(135,135,100,0,270)+sec(135,y,e,270,360);return{v:[Math.min(0,x-10),16,272-Math.min(0,x-10),238],rope:{p:[135,135],r:100,A:270,c:[135,y],e,B:360,t0:217,L},d,x:barn(x,y,X,Y)+T(x+X*.42,y+Y/2,'牛舍')+dash(arc(135,135,100,0,270)+arc(135,y,e,270,360))+dot(135,135)+dot(135,y)+T(151,135-Y/2-(Y<40?8:0),U(h,'m'))+D(x,135,135,135,34,U(w,'m')),h:{bg:['f',sec(135,135,100,0,270)],sm:['f',sec(135,y,e,270,360)],r:['s',`M135 ${y}V${y-e}`]},cow:1}}
 };
 /* ---------- 題庫：d 是課本原題的數值，v 是再次挑戰時會換的數值 ---------- */
 const C=(n,q,ok,bad,h,why)=>({n,q,ok,bad,h,why}),pi=3.14,Z=n=>String(rd(n)),pm=n=>`${Z(n)} × 3.14 = ${Z(n*pi)}`;
@@ -334,7 +336,37 @@ const pk=()=>S.n?`${S.q}v${S.n}`:S.q;
 /* ---------- 繪圖 ---------- */
 let uid=0;
 const bg=(w,vb='0 0 800 500')=>`<defs><linearGradient id="sk${++uid}" x2="0" y2="1"><stop stop-color="${w.s[0]}"/><stop offset="1" stop-color="${w.s[1]}"/></linearGradient></defs><rect width="800" height="500" fill="url(#sk${uid})"/><circle cx="600" cy="130" r="92" fill="#fff" opacity=".28"/><circle cx="600" cy="130" r="64" fill="#fff" opacity=".5"/><circle cx="120" cy="560" r="270" fill="${w.g[0]}"/><circle cx="690" cy="590" r="300" fill="${w.g[0]}"/><path d="M690 290a300 300 0 0 1 300 300h-120a300 300 0 0 0-180-300" fill="#fff" opacity=".12"/><circle cx="410" cy="690" r="330" fill="${w.g[1]}"/><path d="M410 360a330 330 0 0 1 330 330h-90a330 330 0 0 0-240-330" fill="#fff" opacity=".1"/><path d="M0 440Q200 405 400 436T800 430V500H0Z" fill="${w.g[2]}"/>`;
-const fig=(q,h)=>{const g=q.fig,H=h&&g.h[h];return `<svg class="fig" viewBox="${g.v.join(' ')}" role="img" aria-label="題目圖形"><path d="${g.d}" fill="#8fd2e6" fill-rule="evenodd" stroke="#35173f" stroke-width="3"/>${H?`<path class="hl" d="${H[1]}" fill-rule="evenodd" ${H[0]=='s'?'fill="none" stroke="#e02f4b" stroke-width="6" stroke-linecap="round"':'fill="#ff7a59" fill-opacity=".75" stroke="#e02f4b" stroke-width="3"'}/>`:''}${g.x}</svg>`};
+/* ---------- 拉牛繩 ----------
+   t 是牛走過的角度：0～270 繞著綁繩子的牆角 p，270 以上繩子轉彎、改繞下一個牆角 c；lo、hi 是走過的範圍 */
+const ropeMax=o=>o.c?360:270,ropeOf=q=>S.q===q.i&&S.v=='battle'?(S.rp??={t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0}):{t:q.fig.rope.t0,lo:q.fig.rope.t0,hi:q.fig.rope.t0};
+const tip=(o,t)=>t<=270?P(...o.p,o.r,o.A-t):P(...o.c,o.e,o.B-t+270);
+function ropeAt(q){const o=q.fig.rope,{t,lo,hi,on}=ropeOf(q),[x,y]=tip(o,t),bend=t>270,[cx,cy]=bend?o.c:o.p,W=(p,r,a,b)=>b-a<.5?'M0 0':sec(...p,r,a,b),hide=v=>v?'visible':'hidden';
+ const m=P(...o.p,o.r*(o.A==270?.68:.55),o.A-t),n=[(o.p[1]-y)/o.r*14,(x-o.p[0])/o.r*14],f=x<cx-1?-1:1,b1=P(...o.p,o.r*.45,o.A-135),b2=o.c?P(...o.c,o.e>34?o.e*.55:o.e+13,o.B-45):[0,0];
+ return{r1:{d:W(o.p,o.r,o.A-Math.min(hi,270),o.A-Math.min(lo,270))},r2:{d:o.c?W(o.c,o.e,o.B-Math.max(hi,270)+270,o.B-Math.max(lo,270)+270):'M0 0'},
+  rl:{d:`M${o.p}${bend?'L'+o.c:''}L${x} ${y}`},rt:{x:m[0]+n[0],y:m[1]+n[1],visibility:hide(!bend)},cowgrip:{transform:`translate(${x} ${y})`},cowdir:{transform:`scale(${f} 1)`},ring:{visibility:hide(!on)},
+  b1:{transform:`translate(${b1})`,visibility:hide(lo<.5&&hi>=270)},b2:{transform:`translate(${b2})`,visibility:hide(o.c&&hi>359.5)}}}
+function rope(q){const a=ropeAt(q),A=(c,x='')=>`class="${c}" ${x} ${Object.entries(a[c]).map(([k,v])=>`${k}="${v}"`).join(' ')}`,num=(c,n,k)=>`<g ${A(c)}><circle r="11" fill="${k}" stroke="#35173f" stroke-width="2"/><text y="1" style="font-size:16px;stroke-width:0">${n}</text></g>`;
+ return{under:`<path ${A('r1')} fill="#9bd24a"/><path ${A('r2')} fill="#ffc247" stroke="#35173f" stroke-width="2"/>`,
+  over:`${num('b1',1,'#d8f0ae')}${num('b2',2,'#ffe3a3')}<path ${A('rl')} fill="none" stroke="#7a3e12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text ${A('rt')}>${U(q.fig.rope.L,'m')}</text><g ${A('cowgrip')}><circle r="26" fill="#fff" fill-opacity="0"/><g ${A('cowdir')}><svg x="-15" y="-20" width="48" height="36" viewBox="-6 0 284 214" style="overflow:visible">${mon(q)}</svg><circle ${A('ring')} cx="9" cy="-2" r="25" fill="none" stroke="#e02f4b" stroke-width="3" stroke-dasharray="6 5"/></g></g>`}}
+/* 更新畫面上每一張牛繩圖（題目、放大圖、計算紙）和說明 */
+function ropeDraw(){const q=cq(),o=q.fig.rope;$('ropeb').hidden=$('ropeb2').hidden=!o;if(!o)return;const a=ropeAt(q);
+ for(const c in a)document.querySelectorAll('.fig .'+c).forEach(e=>{for(const k in a[c])e.setAttribute(k,a[c][k])});
+ const{t,lo,hi,on}=ropeOf(q),M=ropeMax(o),end=lo<.5&&hi>M-.5;
+ const say=!on?'拉著牛走走看，牠的範圍是幾個扇形？':end?(o.c?'走完了！一共 2 個扇形，半徑一大一小。':'走完了！一共 1 個扇形。'):t<.5||t>M-.5?'到牆邊了，繞不過去。往另一邊走走看。':t>270?'繩子碰到牆角轉彎了，剩下的繩子走出第 2 個扇形。':'拉緊繩子繞著牆角走，走出第 1 個扇形。';
+ document.querySelectorAll('.ropet').forEach(e=>{if(e.textContent!=say)e.textContent=say})}
+function ropeGo(t){const q=cq(),o=q.fig.rope,M=ropeMax(o),R=ropeOf(q);if(t<=4)t=0;if(t>=M-4)t=M;R.on=1;R.t=t;R.lo=Math.min(R.lo,t);R.hi=Math.max(R.hi,t);ropeDraw()}
+let grip=null,walk=0,dragged=0;
+addEventListener('touchstart',e=>{if(e.target.closest?.('.cowgrip'))e.preventDefault()},{passive:false}); // 拉牛時頁面不要跟著捲
+addEventListener('pointerdown',e=>{dragged=0;const g=e.target.closest?.('.cowgrip');if(!g||S.v!='battle'||g.closest('#ref'))return;cancelAnimationFrame(walk);
+ const v=g.closest('svg.fig'),p=ropePt(v,e),c=tip(cq().fig.rope,ropeOf(cq()).t);grip={v,id:e.pointerId,dx:c[0]-p[0],dy:c[1]-p[1]};dragged=1});
+const ropePt=(v,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse());return[p.x,p.y]};
+addEventListener('pointermove',e=>{if(!grip||e.pointerId!=grip.id||!grip.v.isConnected)return;const o=cq().fig.rope,R=ropeOf(cq()),[a,b]=ropePt(grip.v,e),x=a+grip.dx,y=b+grip.dy;
+ let m=1e9,k=R.t;for(let t=Math.max(0,R.t-70);t<=Math.min(ropeMax(o),R.t+70);t++){const c=tip(o,t),d=Math.hypot(c[0]-x,c[1]-y);if(d<m-.01){m=d;k=t}}ropeGo(k)}); // 只找附近的位置，牛不會穿過牛舍
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(grip&&e.pointerId==grip.id)grip=null});
+addEventListener('click',e=>{if(dragged){dragged=0;if(e.target.closest?.('#figb')){e.stopPropagation();e.preventDefault()}}
+ if(!e.target.closest?.('.ropego'))return;const me=S,q=cq(),o=q.fig.rope,M=ropeMax(o),R=ropeOf(q),a=R.t;cancelAnimationFrame(walk);R.lo=R.hi=a;
+ if(calm.matches){ropeGo(0);return ropeGo(M)}const t0=performance.now(),A=a*7,B=M*11;const f=n=>{if(S!=me||S.v!='battle')return;const u=n-t0;ropeGo(u<A?a-u/7:Math.min(M,(u-A)/11));if(u<A+B)walk=requestAnimationFrame(f)};walk=requestAnimationFrame(f)},true);
+const fig=(q,h)=>{const g=q.fig,H=h&&g.h[h],o=g.rope&&rope(q);return `<svg class="fig" viewBox="${g.v.join(' ')}" role="img" aria-label="題目圖形"><path d="${g.d}" fill="#8fd2e6" fill-rule="evenodd" stroke="#35173f" stroke-width="3"/>${o?o.under:''}${H?`<path class="hl" d="${H[1]}" fill-rule="evenodd" ${H[0]=='s'?'fill="none" stroke="#e02f4b" stroke-width="6" stroke-linecap="round"':'fill="#ff7a59" fill-opacity=".75" stroke="#e02f4b" stroke-width="3"'}/>`:''}${g.x}${o?o.over:''}</svg>`};
 const eye=(x,y,r,sh)=>sh?`<circle cx="${x}" cy="${y}" r="${r*.55}" fill="#fff" opacity=".85"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#35173f" stroke-width="3"/><circle cx="${x-r*.2}" cy="${y+r*.15}" r="${r*.52}" fill="#35173f"/><circle cx="${x-r*.4}" cy="${y-r*.12}" r="${r*.18}" fill="#fff"/>`;
 function mon(q,sh){const g=Q[q.i].base,id='c'+(++uid),K=sh?'#00000066':'#35173f';
  /* 牛：側身站著、頭轉向正面，近遠各兩隻腳，加上牛蹄和尾巴 */
@@ -371,7 +403,7 @@ function home(){S.v='home';fxStop();$('home').hidden=false;$('battle').hidden=tr
  $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
  $('worlds').innerHTML=W.map((w,i)=>`<section class="world" style="background:${w.g[i==3?2:1]}"><div><h2>${w.t}</h2><p>${w.p}</p><div class="cells">${w.q.map(q=>`<button class="cell ${done[q.i]?'done':''}" data-q="${q.i}">${mon(q,!done[q.i])}<span>${q.n}</span><small>${done[q.i]?`擊敗 ${wins[q.i]} 次，${done[q.i]} 顆星`:'第 '+(q.i+1)+' 題'}</small></button>`).join('')}</div></div></section>`).join('')}
-function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
+function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];cancelAnimationFrame(walk);S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
 /* ---------- 怪獸現身 ---------- */
 const LORE=[
 '從披薩盒溜出來的一片披薩，走到哪香到哪。最氣別人只看牠圓圓的弧邊。',
@@ -407,7 +439,7 @@ function intro(){const q=cq();$('inbg').innerHTML=bg(W[q.w]);$('indark').innerHT
 function show(){const q=cq();$('home').hidden=true;$('battle').hidden=false;
  $('scbg').innerHTML=bg(W[q.w]);$('name').textContent=q.n;$('mon').className='';$('mon').innerHTML=mon(q);
  $('ask').innerHTML=`第 ${q.i+1} 題${S.n?`・第 ${S.n+1} 次挑戰，數字換新了`:''}　${q.a}`;$('win').hidden=true;$('play').hidden=false;fxStop();step();if(S.k>=q.s.length)win()}
-function hud(){const q=cq();$('hp').innerHTML=q.s.map((_,i)=>`<i class="${i>=q.s.length-S.k?'off':''}"></i>`).join('');
+function hud(){const q=cq();ropeDraw();$('hp').innerHTML=q.s.map((_,i)=>`<i class="${i>=q.s.length-S.k?'off':''}"></i>`).join('');
  $('hearts').innerHTML=[0,1,2,3,4].map(i=>heart(i<S.hp)).join('');$('hearts').setAttribute('aria-label',`剩下 ${S.hp} 顆愛心`)}
 function msg(t,c){const m=$('msg');if(m){m.innerHTML=t;m.className=c}}
 function step(note){hud();const q=cq(),s=q.s[S.k];if(!s)return;
@@ -553,7 +585,7 @@ on('stepq',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?key(b
 on('win',e=>{const b=e.target.closest('[data-go]');if(b){const i=+b.dataset.go;if(i<0){home();scrollTo(0,0)}else fight(i)}});
 on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(cq(),s.h);const L=s.x&&S.f?left(s):[];msg('提示：'+((L.length?eqHint(s,L.find(i=>!S.f[i]||S.no[i])??L[0],0):s.hint)||'沿著紅色標示看看圖，想想哪些部分真的屬於題目問的。'),'g')});
 on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q,1)});$('ko').addEventListener('cancel',e=>e.preventDefault());
-on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;$('big').showModal()});
+on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;ropeDraw();$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
 document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 addEventListener('keydown',e=>{if(S.v!='battle'||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;const s=cq().s[S.k];if(!s)return;
