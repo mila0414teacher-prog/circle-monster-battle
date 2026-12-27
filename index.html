@@ -78,6 +78,7 @@ button:focus-visible{outline:4px solid #12b5a6;outline-offset:2px}
 #keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}#keys button{background:var(--key);font-size:23px;min-height:clamp(46px,6vh,64px);padding:0}
 #keys .go{grid-column:span 2;font-size:20px;background:var(--go)}
 .opts{display:grid;gap:9px;margin-top:10px}.opt{background:var(--key);padding:11px 14px;text-align:left;line-height:1.45}.opt:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+.pur{white-space:nowrap}#shop h2{margin-bottom:6px}#shopl{display:grid;gap:10px;margin:14px 0}#shopl button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--key);padding:12px 16px;line-height:1.4}#shopl small{font-size:15px;font-weight:500;color:var(--soft);grid-column:1}#shopl b{grid-area:1/2/3/3;align-self:center;font-size:19px;white-space:nowrap}#shopl button:disabled{opacity:.55;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #paper{width:min(1500px,98vw);height:97vh;max-width:none;max-height:none;padding:8px;overflow:hidden;overscroll-behavior:contain}#paper[open]{display:flex;flex-direction:column;gap:8px}
 #tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#tb button{background:var(--key);padding:4px 13px;font-size:16px;white-space:nowrap}#tb button[aria-pressed=true]{background:var(--go);color:#fff}#tb #pdone{margin-left:auto;background:var(--plum);color:#fff}
@@ -123,14 +124,15 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <div id="figw"><button id="figb" aria-label="放大題目圖形"></button><div id="ropeb" class="ropeb" hidden><span class="ropet" role="status"></span><button class="ropego">牛走一圈</button></div></div></section>
 <section id="panel">
 <div id="play"><p id="ask"></p><ul id="log"></ul><div id="stepq"></div>
-<div class="row"><button class="lite" id="hint">給我提示</button><button class="lite" id="padb">計算紙</button></div></div>
+<div class="row"><button class="lite" id="hint">給我提示</button><button class="lite" id="shopb">換更多提示 <span class="pur"></span></button><button class="lite" id="padb">計算紙</button></div></div>
 <div id="win" hidden></div></section>
 </main>
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
+<dialog id="shop" aria-labelledby="shoph"><h2 id="shoph">用星星換提示</h2><p id="shopn"></p><div id="shopl"></div><button class="lite" data-x>先自己想想</button></dialog>
 <dialog id="big"><div></div><div id="ropeb2" class="ropeb" hidden><span class="ropet"></span><button class="ropego">牛走一圈</button></div><button class="go" data-x>關閉</button></dialog>
 <dialog id="paper" aria-label="計算紙"><div id="tb"><button id="pen" aria-pressed="true">筆</button><button id="era" aria-pressed="false">橡皮擦</button><button class="ink" data-ink="#25122c" aria-label="黑色筆"><i style="background:#25122c"></i></button><button class="ink" data-ink="#1f62c4" aria-label="藍色筆"><i style="background:#1f62c4"></i></button><button class="ink" data-ink="#d4263a" aria-label="紅色筆"><i style="background:#d4263a"></i></button><button id="undo">復原</button><button id="clr">清空</button><button id="touchb" aria-pressed="true">手指書寫：開</button><button id="refb" aria-pressed="true">題目</button><button id="check">檢查</button><button id="hidem" hidden>隱藏批改</button><button id="pdone">收起</button></div><div id="pw"><div id="ref"></div><div id="sheet"><canvas id="pad"></canvas><svg id="marks" role="img" aria-label="紅筆批改"></svg><div id="rub" hidden></div><div id="chk" role="status" hidden></div></div></div></dialog>
 <dialog id="intro" aria-labelledby="inn"><svg class="bg" id="inbg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="instage" aria-hidden="true"><i id="inring"></i><div id="indark"></div><div id="inmon"></div></div><div id="incard"><p id="intag"></p><h2 id="inn"></h2><p id="intxt"></p><button class="go" id="ingo" autofocus>開始戰鬥</button></div></dialog>
-<dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
+<dialog id="ko"><h2>先喘口氣</h2><p style="margin:10px 0 18px">愛心用完了，怪獸也回滿血。看一下公式，也可以用星星換提示，再從第一步挑戰一次，這次你已經知道陷阱在哪了。</p><button class="go" id="again">再挑戰一次</button></dialog>
 
 <script>{
 const $=i=>document.getElementById(i),F=(a,b)=>`<span class="fr"><b>${a}</b><b>${b}</b></span>`;
@@ -443,12 +445,15 @@ const st=on=>`<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.8-5.700 5.100 1.
 let sfx='',cloud=null;const pull=k=>{try{return JSON.parse(localStorage.getItem(k+sfx)||'{}')||{}}catch{return{}}};
 let done={},wins={};
 /* done 是星數、wins 是擊敗次數；雲端合成一份：{0:3, c0:2} 表示第 1 題 3 顆星、擊敗 2 次 */
-/* 第 28 題起合成一個鍵 e27: 次數×10＋星數，因為資料庫規則最多 60 個鍵（27 題 × 2 ＋ 6 題） */
-const pack=(d,w)=>{const o={};for(const k in d)if(k<27)o[k]=d[k];for(const k in w)if(k<27)o['c'+k]=w[k];else o['e'+k]=w[k]*10+(d[k]|0);return o};
-const unpack=o=>{done={};wins={};for(let i=0;i<Q.length;i++){const e=o?.['e'+i]|0,a=i<27?o?.[i]|0:e%10,b=i<27?o?.['c'+i]|0:Math.floor(e/10);if(a>0)done[i]=Math.min(3,a);if(b>0||a>0)wins[i]=Math.max(1,b)}};
-const stored=()=>pack(pull('circle-mon'),pull('circle-wins'));unpack(stored());
+/* 第 28 題起和用掉的星星都收在同一個鍵 x 裡：{27: 次數×10＋星數, s: 用掉的星星}，因為資料庫規則最多 60 個鍵 */
+let spent=0;
+const pack=(d,w,sp=0)=>{const o={},x={};for(const k in d)if(k<27)o[k]=d[k];for(const k in w)if(k<27)o['c'+k]=w[k];else x[k]=w[k]*10+(d[k]|0);if(sp)x.s=sp;if(Object.keys(x).length)o.x=x;return o};
+const unpack=o=>{done={};wins={};spent=Math.max(0,o?.x?.s|0);for(let i=0;i<Q.length;i++){const e=o?.x?.[i]|0||o?.['e'+i]|0,a=i<27?o?.[i]|0:e%10,b=i<27?o?.['c'+i]|0:Math.floor(e/10);if(a>0)done[i]=Math.min(3,a);if(b>0||a>0)wins[i]=Math.max(1,b)}};
+/* 可以用的星星＝每隻怪的最佳星數＋重打贏的次數（每次 1 顆）－用掉的 */
+const purse=()=>{let n=-spent;for(const k in done)n+=done[k];for(const k in wins)n+=wins[k]-1;return Math.max(0,n)};
+const stored=()=>{let sp=0;try{sp=+localStorage.getItem('circle-spent'+sfx)||0}catch{}return pack(pull('circle-mon'),pull('circle-wins'),sp)};unpack(stored());
 let mute=false;try{mute=localStorage.getItem('circle-mute')=='1'}catch{}
-const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-wins'+sfx,JSON.stringify(wins));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
+const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-wins'+sfx,JSON.stringify(wins));localStorage.setItem('circle-spent'+sfx,spent);localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
 let S={v:'home',q:0,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};
 let ac;const beep=(...n)=>{if(mute)return;try{ac=ac||new AudioContext();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 const anim=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
@@ -458,7 +463,7 @@ const line=s=>`<em>${s.n}</em><span>${s.ok||fill(s,s.a)}</span>`;
 
 function home(){S.v='home';fxStop();$('home').hidden=false;$('battle').hidden=true;
  const n=Object.keys(done).length,s=Object.values(done).reduce((a,b)=>a+b,0),i=next();
- $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
+ $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，可以用 ${purse()} 顆，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
  $('worlds').innerHTML=W.map((w,i)=>`<section class="world" style="background:${w.g[i==3?2:1]}"><div><h2>${w.t}</h2><p>${w.p}</p><div class="cells">${w.q.map(q=>`<button class="cell ${done[q.i]?'done':''}" data-q="${q.i}">${mon(q,!done[q.i])}<span>${q.n}</span><small>${done[q.i]?`擊敗 ${wins[q.i]} 次，${done[q.i]} 顆星`:'第 '+(q.i+1)+' 題'}</small></button>`).join('')}</div></div></section>`).join('')}
 function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];cancelAnimationFrame(walk);S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
@@ -507,7 +512,7 @@ function show(){const q=cq();$('home').hidden=true;$('battle').hidden=false;
 function hud(){const q=cq();ropeDraw();$('hp').innerHTML=q.s.map((_,i)=>`<i class="${i>=q.s.length-S.k?'off':''}"></i>`).join('');
  $('hearts').innerHTML=[0,1,2,3,4].map(i=>heart(i<S.hp)).join('');$('hearts').setAttribute('aria-label',`剩下 ${S.hp} 顆愛心`)}
 function msg(t,c){const m=$('msg');if(m){m.innerHTML=t;m.className=c}}
-function step(note){hud();const q=cq(),s=q.s[S.k];if(!s)return;
+function step(note){hud();purseUI();const q=cq(),s=q.s[S.k];if(!s)return;
  $('log').innerHTML=q.s.slice(0,S.k).map(s=>`<li>${line(s)}</li>`).join('');
  $('figb').innerHTML=fig(q,S.bad?s.h:'');
  let b=`<h3>第 ${S.k+1} 步，共 ${q.s.length} 步：${s.q}</h3>`;
@@ -591,7 +596,7 @@ function score(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done
 function win(){const q=cq(),n=score();hud();$('mon').className='dead';fxStop();cheer();$('figb').innerHTML=fig(q);
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
- $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p>${i<0?`<p><b>${Q.length} 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
+ $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p><p>${wins[q.i]>1?'重打獲勝，多得 1 顆星星。':''}現在有 ★ ${purse()} 可以換提示。</p>${i<0?`<p><b>${Q.length} 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
 /* ---------- 算式填空：把算式裡的數字換成空格 ----------
    只留下 3.14、360、分子的 1、比的前項 1 和運算符號。每格 {v 正確的數, l 在等號左邊, ans 答案格}，s.t 是切開的算式 */
 function cloze(s){if(s.B)return s;const x=s.x,e=x.indexOf(' = '),many=(x.match(/×\d/g)||[]).length>1;let p=0;s.B=[];s.t=[];
@@ -652,6 +657,22 @@ on('worlds',e=>{const b=e.target.closest('[data-q]');if(b)fight(+b.dataset.q)});
 on('stepq',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?key(b.dataset.k):b.dataset.b?hop(+b.dataset.b):pick(+b.dataset.o)});
 on('win',e=>{const b=e.target.closest('[data-go]');if(b){const i=+b.dataset.go;if(i<0){home();scrollTo(0,0)}else fight(i)}});
 on('hint',()=>{const s=cq().s[S.k];if(!s||S.lock)return;$('figb').innerHTML=fig(cq(),s.h);const L=s.x&&S.f?left(s):[];msg('提示：'+((L.length?eqHint(s,L.find(i=>!S.f[i]||S.no[i])??L[0],0):s.hint)||{列比例式:'圖上（模型）的長度寫在「:」前面，實際的長度寫在後面。',看比例尺:'看看線段的 1 格寫到多少公尺。'}[s.n]||'沿著紅色標示看看圖，想想哪些部分真的屬於題目問的。'),'g')});
+/* ---------- 用星星換提示 ----------
+   換過的提示在同一步可以免費再看（S.paid）；換提示不扣愛心，也不影響這一場的三顆星 */
+const tease=s=>{const v=Z(s.a),[a,b]=v.split('.');return a.length<2&&!b?`答案比 ${Math.max(0,s.a-3)} 大，比 ${s.a+2} 小。`:`答案${b?`的整數部分有 ${a.length} 位、小數有 ${b.length} 位`:`是 ${a.length} 位數`}，最前面的數字是 ${v[0]}。`};
+const nearly=s=>{const v=Z(s.a).replace('.','\\.');return s.work.replace(new RegExp(`(= |: |共 |<b>)${v}(?![\\d.])`,'g'),'$1□')};
+function offers(){const s=cq().s[S.k];if(!s)return[];
+ if(s.ok){const w=s.bad.map((_,i)=>i+1).filter(i=>!S.out.includes(i));return w.length>1?[{c:1,t:'刪掉一個錯的選項',d:'並說明它錯在哪裡',f(){const i=w[0];S.out.push(i);document.querySelector(`[data-o="${i}"]`).disabled=true;msg('這個不對：'+s.bad[i-1][1],'g')}}]:[]}
+ cloze(s);const L=left(s),put=n=>{const g=S.f.map(Number),{I,best}=match(s,g);for(const i of[...L].sort((a,b)=>!!(S.f[a]&&!S.no[a])-!!(S.f[b]&&!S.no[b])||a-b).slice(0,n)){const j=I.indexOf(i);S.f[i]=String(j<0?s.B[i].v:best[j]);S.ok[i]=1;S.no[i]=0}
+  const M=left(s);S.at=M.length?M[0]:s.B.findIndex(b=>b.ans);boxes();if(M.length)msg('幫你填好一格了（綠色的格子）。','g');else{charge();msg('算式列好了！再把答案算出來。','g')}};
+ if(L.length)return[{c:1,t:'幫我填一格',d:'在算式裡填對一個數字',f:()=>put(1)},...(L.length>2?[{c:2,t:'幫我列好算式',d:'算式全部填好，剩下自己算',f:()=>put(L.length)}]:[])];
+ const old=S.paid?.[S.k];return[{c:old?0:1,t:'計算小幫手',d:old?'換過了，可以再看一次':'告訴你怎麼算、答案大概長怎樣',f(){(S.paid??={})[S.k]=1;msg(`這樣算：${nearly(s)}<br>${tease(s)}`,'g')}}]}
+function shop(){const n=purse(),O=offers();$('shopn').innerHTML=`你有 <b>${n} 顆星星</b>可以用。`+(n?'':'打敗怪獸就能得到星星，重打一隻也有 1 顆。');
+ $('shopl').innerHTML=O.length?O.map((o,i)=>`<button data-buy="${i}" ${o.c>n?'disabled':''}>${o.t}<small>${o.c>n?`還差 ${o.c-n} 顆星星`:o.d}</small><b>${o.c?`★ ${o.c}`:'免費'}</b></button>`).join(''):'<p>這一步只剩兩個選項了，看看圖再想一想。</p>'}
+on('shopb',()=>{if(S.lock||!cq().s[S.k])return;shop();$('shop').showModal()});
+$('shopl').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled||S.lock||!$('shop').open)return;const o=offers()[b.dataset.buy];if(!o||o.c>purse())return;$('shop').close();
+ if(o.c){spent+=o.c;save();cloud?.win({x:{s:spent}});beep(880,660)}o.f();purseUI()});
+const purseUI=()=>document.querySelectorAll('.pur').forEach(e=>e.textContent='★ '+purse());
 on('scroll',()=>$('book').showModal());on('again',()=>{$('ko').close();fight(S.q,1)});$('ko').addEventListener('cancel',e=>e.preventDefault());
 on('figb',()=>{$('big').firstElementChild.innerHTML=$('figb').innerHTML;ropeDraw();$('big').showModal()});
 const lab=()=>$('snd').textContent='音效：'+(mute?'關':'開');lab();on('snd',()=>{mute=!mute;lab();save()});
@@ -916,7 +937,7 @@ $('herobg').setAttribute('viewBox','0 0 800 500');$('scbg').setAttribute('viewBo
 $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
 /* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
-window.circleGame={get done(){return pack(done,wins)},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
-if(site)import('./auth.js').catch(()=>{});
+window.circleGame={get done(){return pack(done,wins,spent)},use(id,d,hooks){keep();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
+if(site)import('./auth.js?v=2').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>

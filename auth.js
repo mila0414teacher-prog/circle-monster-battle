@@ -84,7 +84,7 @@ function start() {
     const label = `${c} 班 ${n} 號`, still = () => current === id;
     current = id; guesting = false;
     const status = msg => { if (still()) bar(msg ? `${label}（${msg}）` : label, '登出', leave, !!msg); };
-    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起合成一個 e 開頭的鍵（次數×10＋星數）
+    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起和用掉的星星收在 x 裡，例如 { 27: 次數×10＋星數, s: 用掉的星星 }
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
     const hooks = {
@@ -95,8 +95,14 @@ function start() {
       const snap = await D.getDoc(ref), cloud = snap.exists() ? snap.data().done || {} : null;
       if (!still()) return;
       done = { ...(cloud || {}) };
-      if (flag.get(id)) for (const k in local) done[k] = Math.max(done[k] || 0, local[k]); // 上次沒存成功的補上
-      if (!cloud || flag.get(id)) write(() => D.setDoc(ref, { ...base(), done }));
+      const x = { ...(done.x || {}) }; let old = false;
+      for (const k in done) if (/^e\d+$/.test(k)) { const n = k.slice(1); x[n] = Math.max(x[n] || 0, done[k]); delete done[k]; old = true; } // 舊格式 e27 併進 x
+      if (flag.get(id)) { // 上次沒存成功的補上
+        for (const k in local) if (k !== 'x') done[k] = Math.max(done[k] || 0, local[k]);
+        for (const k in local.x || {}) x[k] = Math.max(x[k] || 0, local.x[k]);
+      }
+      if (Object.keys(x).length) done.x = x;
+      if (!cloud || old || flag.get(id)) write(() => D.setDoc(ref, { ...base(), done }));
     } catch (e) { warn = e?.code === 'permission-denied' ? '資料庫規則未設定' : '目前離線'; flag.set(id, true); }
     if (!still()) return;
     session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); status(warn);
