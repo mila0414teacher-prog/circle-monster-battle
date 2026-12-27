@@ -455,7 +455,7 @@ function strike(kind,combo){if(calm.matches){beep(520,780);return}
  else{ // 天外飛踩：跳出畫面，再把怪獸踩扁
   hit=640;mv(H,[{transform:'none'},{transform:tf(0,6,0,1.25,.65),offset:.12},{transform:tf(dx*.5,-z*1.7,0,.85,1.25),offset:.32},{transform:tf(dx,-z*1.7,180),offset:.42},{transform:tf(dx,dy-z*.45,360,.9,1.2),offset:.55,easing:'ease-out'},{transform:tf(dx,dy-z*.3,360,1.2,.7),offset:.62},{transform:tf(dx*.45,-z*.6,180),offset:.8},{transform:tf(0,0,0,1.15,.82),offset:.94},{transform:'none'}],1150,{easing:'linear'});
   mv($('mon'),[{transform:'none'},{transform:tf(0,0,0,1.45,.35),offset:.12},{transform:tf(0,0,0,1.35,.42),offset:.45},{transform:tf(0,0,0,.78,1.28),offset:.65},{transform:tf(0,0,0,1.1,.92),offset:.82},{transform:'none'}],620,{delay:hit,easing:'linear'});dizzy(p,mx,hit+120);later(90,()=>beep(300,450,600))}
- boom(mx,my,z*.95,hit,C,8+Math.min(combo,4)*2);pop(combo>1?combo+' 連擊！':['旋風斬！','命中！','圓周率砲！','踩扁你！'][kind],mx,my-z*.3,Math.max(24,z*(.27+Math.min(combo,4)*.02)),hit+40,combo>1?'gold':'');later(hit,()=>beep(160,520,780))}
+ boom(mx,my,z*.95,hit,C,8+Math.min(combo,4)*2);pop(combo>1?combo+' 連擊！':['答得好！','漂亮！','太棒了！','好厲害！'][kind],mx,my-z*.3,Math.max(24,z*(.27+Math.min(combo,4)*.02)),hit+40,combo>1?'gold':'');later(hit,()=>beep(160,520,780))}
 /* 最後一擊：圓規繞著怪獸畫出一整個圓，怪獸轉著飛走變成星星。回傳要等多久才進結算 */
 function finish(){if(calm.matches){beep(523,659,784,1047);return 500}
  const p=stage(1900),{dx,dy,mx,my,z}=p,C=[cq().c,'#ffd24a','#12b5a6','#ff6f59'],r=z*.56,k=[{transform:'none'}];
@@ -467,7 +467,7 @@ function finish(){if(calm.matches){beep(523,659,784,1047);return 500}
  pop('360°',mx,my-z*.1,Math.max(26,z*.32),420,'num');boom(mx,my,z*1.35,780,C,18);
  mv($('mon'),[{transform:tf(0,0,0,1.3,.7),opacity:1},{transform:tf(z*.25,-z*.5,400,.8),opacity:1,offset:.45},{transform:tf(z*.5,-z*.95,1000,.08),opacity:0}],620,{delay:800,fill:'forwards',easing:'ease-in'});
  bit(burst(z*.4,'#fff'),mx+z*.45,Math.max(14,my-z*.5),[{opacity:0,transform:tf(0,0,0,0)},{opacity:1,transform:tf(0,0,90,1.2),offset:.5},{opacity:0,transform:tf(0,0,180,0)}],420,1380);
- pop('擊敗！',mx,my+z*.08,Math.max(30,z*.4),860,'gold');[0,130,260,390].forEach((t,i)=>later(170+t,()=>beep(392+i*70)));later(780,()=>beep(180,523,659,784,1047));later(1400,()=>beep(1568));return 1800}
+ pop('成功！',mx,my+z*.08,Math.max(30,z*.4),860,'gold');[0,130,260,390].forEach((t,i)=>later(170+t,()=>beep(392+i*70)));later(780,()=>beep(180,523,659,784,1047));later(1400,()=>beep(1568));return 1800}
 /* 怪獸反擊：四個關卡各一種。回傳要等多久 */
 function counter(w){if(calm.matches){beep(200,140);return 0}
  const p=stage(1250),{dx,dy,hx,hy,mx,my,z}=p,M=$('mon'),go=-dx*.8;let hit=480;
