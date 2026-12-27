@@ -47,7 +47,7 @@ function start() {
   const note = el('small'), guest = el('button', { type: 'button', className: 'lite', textContent: '先不登入，直接玩' });
   const form = el('form', { noValidate: true }, el('div', { className: 'two' }, cls, seat), pw, pw2,
     el('label', { className: 'ck' }, show, '顯示密碼'), el('label', { className: 'ck' }, keep, '這是我自己的裝置，下次自動登入'), alertBox, go, guest, note);
-  const box = el('dialog', { id: 'login' }, el('h2', { textContent: '圓形怪獸討伐記' }), el('div', { className: 'tabs' }, tabIn, tabUp), form);
+  const box = el('dialog', { id: 'login' }, el('h2', { textContent: '怪獸討伐記' }), el('div', { className: 'tabs' }, tabIn, tabUp), form);
   box.setAttribute('aria-label', '登入或註冊');
   document.body.append(box);
   box.addEventListener('cancel', e => e.preventDefault());
@@ -84,7 +84,7 @@ function start() {
     const label = `${c} 班 ${n} 號`, still = () => current === id;
     current = id; guesting = false;
     const status = msg => { if (still()) bar(msg ? `${label}（${msg}）` : label, '登出', leave, !!msg); };
-    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0
+    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起合成一個 e 開頭的鍵（次數×10＋星數）
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
     const hooks = {
