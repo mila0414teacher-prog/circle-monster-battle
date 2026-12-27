@@ -3,6 +3,7 @@ import { firebaseConfig } from './firebase-config.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const DOMAIN = '@students.example.com'; // 保留網域，不會寄出任何信
+const TEACHER = '603-26'; // 老師的帳號，可以查看全部學生；要和 firestore.rules 裡的一樣
 const game = window.circleGame;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const session = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
@@ -65,7 +66,8 @@ function start() {
   const reset = () => { form.reset(); $('lg-pw').type = $('lg-pw2').type = 'password'; setMode('in'); };
   const bar = (text, label, act, warn) => { const t = el('span', { textContent: text }); if (warn) t.dataset.warn = '1'; acct.replaceChildren(t, el('button', { textContent: label, onclick: act })); acct.hidden = false; };
   let guesting = false;
-  const asGuest = () => { if (guesting) return; guesting = true; current = null; game.board = null; game.use('', null, null); bar('訪客模式', '登入或註冊', () => { session.set('circle-guest', ''); guesting = false; reset(); open(); }); };
+  const teach = fn => { game.roster = fn; $('statb').hidden = !fn; if (!fn && $('stat').open) $('stat').close(); };
+  const asGuest = () => { if (guesting) return; guesting = true; current = null; game.board = null; teach(null); game.use('', null, null); bar('訪客模式', '登入或註冊', () => { session.set('circle-guest', ''); guesting = false; reset(); open(); }); };
 
   tabIn.onclick = () => setMode('in'); tabUp.onclick = () => setMode('up');
   show.onchange = () => { $('lg-pw').type = $('lg-pw2').type = show.checked ? 'text' : 'password'; };
@@ -84,13 +86,17 @@ function start() {
     const label = `${c} 班 ${n} 號`, still = () => current === id;
     current = id; guesting = false;
     const status = msg => { if (still()) bar(msg ? `${label}（${msg}）` : label, '登出', leave, !!msg); };
-    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起和用掉的星星收在 x 裡，例如 { 27: 次數×10＋星數, s: 用掉的星星 }
+    // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起和用掉的星星收在 x 裡，例如 { 27: 次數×10＋星數, s: 用掉的星星 }；t 是每題的答題紀錄（次數×10000＋答對次數）
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
     const base = () => ({ cls: c, seat: Number(n), updatedAt: D.serverTimestamp() });
     // 排行榜只放班級、座號、分數；寫不進去也不影響自己的進度
     const rank = () => { const score = game.score; if (score > 0) D.setDoc(D.doc(db, 'board', id), { ...base(), score }).catch(() => {}); };
     const board = async () => (await D.getDocs(D.query(D.collection(db, 'board'), D.orderBy('score', 'desc'), D.limit(10)))).docs.map(d => ({ ...d.data(), me: d.id === id }));
+    // 老師看全部學生的紀錄（不含自己）
+    const roster = async () => (await D.getDocs(D.collection(db, 'students'))).docs.filter(d => d.id !== TEACHER).map(d => ({ ...d.data(), id: d.id }));
     const hooks = {
+      touch: () => flag.set(id, true), // 有還沒上傳的答題紀錄
+      put: entry => write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })),
       win: entry => { write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })); rank(); },
     };
     let done = local, warn = '';
@@ -101,14 +107,15 @@ function start() {
       const x = { ...(done.x || {}) }; let old = false;
       for (const k in done) if (/^e\d+$/.test(k)) { const n = k.slice(1); x[n] = Math.max(x[n] || 0, done[k]); delete done[k]; old = true; } // 舊格式 e27 併進 x
       if (flag.get(id)) { // 上次沒存成功的補上
-        for (const k in local) if (k !== 'x') done[k] = Math.max(done[k] || 0, local[k]);
+        for (const k in local) if (k !== 'x' && k !== 't') done[k] = Math.max(done[k] || 0, local[k]);
         for (const k in local.x || {}) x[k] = Math.max(x[k] || 0, local.x[k]);
       }
       if (Object.keys(x).length) done.x = x;
+      if (flag.get(id) && local.t) { done.t = { ...(done.t || {}) }; for (const k in local.t) done.t[k] = Math.max(done.t[k] || 0, local.t[k]); }
       if (!cloud || old || flag.get(id)) write(() => D.setDoc(ref, { ...base(), done }));
     } catch (e) { warn = e?.code === 'permission-denied' ? '資料庫規則未設定' : '目前離線'; flag.set(id, true); }
     if (!still()) return;
-    session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); game.board = board; rank(); status(warn);
+    session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); game.board = board; teach(id === TEACHER ? roster : null); rank(); status(warn);
   }
   async function leave() {
     try { await fb.U.signOut(fb.auth); } catch { bar('登出沒有成功，請關掉其他分頁再試', '登出', leave, true); return; }
@@ -138,7 +145,7 @@ function start() {
     if (watching) return; watching = true;
     fb.U.onAuthStateChanged(fb.auth, user => {
       if (user) { enter(user); return; }
-      const was = current; current = null; game.board = null;
+      const was = current; current = null; game.board = null; teach(null);
       if (session.get('circle-guest')) return asGuest();
       if (was) game.use('', null, null);
       acct.hidden = true; reset(); open();
