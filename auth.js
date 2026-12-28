@@ -96,7 +96,7 @@ function start() {
     const roster = async () => (await D.getDocs(D.collection(db, 'students'))).docs.filter(d => d.id !== TEACHER).map(d => ({ ...d.data(), id: d.id }));
     const hooks = {
       touch: () => flag.set(id, true), // 有還沒上傳的答題紀錄
-      put: entry => write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })),
+      put: entry => { write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })); if (entry.t) rank(); }, // 答對率變了，排行榜也更新
       win: entry => { write(() => D.setDoc(ref, { ...base(), done: entry }, { merge: true })); rank(); },
     };
     let done = local, warn = '';

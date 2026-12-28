@@ -130,7 +130,7 @@ dialog dl{margin:12px 0}dialog dt{font-weight:900;margin-top:10px}dialog dd{marg
 <div id="win" hidden></div></section>
 </main>
 <dialog id="book"><h2>公式卷軸</h2><dl id="fml"></dl><button class="go" data-x>收起</button></dialog>
-<dialog id="top" aria-labelledby="toph"><h2 id="toph">排行榜 前 10 名</h2><p>依照收集到的星星排名，一樣多時看打敗怪獸的次數。</p><ol id="topl"></ol><p id="topn" role="status"></p><button class="go" data-x>關閉</button></dialog>
+<dialog id="top" aria-labelledby="toph"><h2 id="toph">排行榜 前 10 名</h2><p>依照收集到的星星排名，一樣多時看答對率。</p><ol id="topl"></ol><p id="topn" role="status"></p><button class="go" data-x>關閉</button></dialog>
 <dialog id="stat" aria-labelledby="stath"><h2 id="stath">學生答題狀況</h2><div id="statn"></div><div id="statl"></div><div class="row"><button class="go" data-x>關閉</button><button class="lite" id="statr">重新整理</button></div></dialog>
 <dialog id="shop" aria-labelledby="shoph"><h2 id="shoph">用星星換提示</h2><p id="shopn"></p><div id="shopl"></div><button class="lite" data-x>先自己想想</button></dialog>
 <dialog id="big"><div></div><div id="ropeb2" class="ropeb" hidden><span class="ropet"></span><button class="ropego">牛走一圈</button></div><button class="go" data-x>關閉</button></dialog>
@@ -681,8 +681,9 @@ function offers(){const s=cq().s[S.k];if(!s)return[];
 function shop(){const n=purse(),O=offers();$('shopn').innerHTML=`你有 <b>${n} 顆星星</b>可以用。`+(n?'':'每次打敗怪獸都能得到 1～3 顆星星，重打也算。');
  $('shopl').innerHTML=O.length?O.map((o,i)=>`<button data-buy="${i}" ${o.c>n?'disabled':''}>${o.t}<small>${o.c>n?`還差 ${o.c-n} 顆星星`:o.d}</small><b>${o.c?`★ ${o.c}`:'免費'}</b></button>`).join(''):'<p>這一步只剩兩個選項了，看看圖再想一想。</p>'}
 /* ---------- 排行榜 ----------
-   分數＝累計星星數（資料庫規則的上限是 999）× 10000 ＋ 打敗總次數，存在 Firestore 的 board，只有登入的學生看得到 */
-const rating=()=>Math.min(999,total())*10000+Math.min(9999,Object.values(wins).reduce((a,b)=>a+b,0));
+   分數＝累計星星數（資料庫規則的上限是 999）× 10000 ＋ 答對率（0%～100% 換成 1000～9999，小於 1000 表示還沒有答題紀錄），存在 Firestore 的 board，只有登入的學生看得到 */
+const rating=()=>{const{n,c}=tally({tries});return Math.min(999,total())*10000+(n?1000+Math.round(c/n*8999):0)};
+const acc=v=>v%10000<1000?'':((v%10000-1000)/89.99).toFixed(1).replace('.0','')+'%';
 /* ---------- 老師：查看學生答題狀況 ----------
    只有老師帳號登入時 roster 才有值；資料庫規則也只准老師帳號讀取全班 */
 let stu=[],stc='',sto=null;
@@ -703,7 +704,7 @@ on('statb',()=>{sto=null;$('stath').textContent='學生答題狀況';$('stat').s
 $('stat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('back'in b.dataset)sto=null;else if('c'in b.dataset)stc=b.dataset.c;else if(b.dataset.s)sto=stu.find(r=>r.id==b.dataset.s);else return;stats();$('stat').scrollTop=0});
 on('topb',async()=>{const G=window.circleGame,L=$('topl'),n=$('topn'),mine=Math.floor(rating()/10000);L.innerHTML='';$('top').showModal();
  if(!G.board){n.textContent='登入以後就能看排行榜，也會把你的星星排進去。';return}n.textContent='讀取中…';
- try{const R=await G.board();if(!$('top').open)return;L.innerHTML=R.map(r=>{const k=1+R.filter(o=>o.score>r.score).length;return`<li class="${r.me?'me':''}"><i class="r${k}">${k}</i><div>${r.cls} 班 ${r.seat} 號${r.me?'（我）':''}</div><span>★ ${Math.floor(r.score/10000)}<small>打敗 ${r.score%10000} 次</small></span></li>`}).join('');
+ try{const R=(await G.board()).map(r=>r.score%10000<1000?{...r,score:r.score-r.score%10000}:r).sort((a,b)=>b.score-a.score);if(!$('top').open)return;L.innerHTML=R.map(r=>{const k=1+R.filter(o=>o.score>r.score).length;return`<li class="${r.me?'me':''}"><i class="r${k}">${k}</i><div>${r.cls} 班 ${r.seat} 號${r.me?'（我）':''}</div><span>★ ${Math.floor(r.score/10000)}<small>${acc(r.score)?'答對率 '+acc(r.score):'還沒有答對率'}</small></span></li>`}).join('');
   const last=R.length<10?0:Math.floor(R[R.length-1].score/10000);n.textContent=!R.length?'還沒有人上榜，快去打敗第一隻怪獸！':R.some(r=>r.me)?'你上榜了！':!mine?'打敗怪獸拿到星星，就能上榜。':`你有 ${mine} 顆星星，${last>mine?`再 ${last-mine} 顆就追上第 10 名。`:'就快上榜了！'}`}
  catch(e){n.textContent=e?.code=='permission-denied'?'老師還沒開放排行榜。':'現在連不上，等一下再試。'}});
 on('shopb',()=>{if(S.lock||!cq().s[S.k])return;shop();$('shop').showModal()});
@@ -975,6 +976,6 @@ $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
 /* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
 window.circleGame={board:null,get score(){return rating()},get done(){return pack(done,wins,spent,tries,gain)},roster:null,use(id,d,hooks){keep();flush();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
-if(site)import('./auth.js?v=4').catch(()=>{});
+if(site)import('./auth.js?v=5').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>
