@@ -449,17 +449,17 @@ const st=on=>`<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.8-5.700 5.100 1.
 let sfx='',cloud=null;const pull=k=>{try{return JSON.parse(localStorage.getItem(k+sfx)||'{}')||{}}catch{return{}}};
 let done={},wins={};
 /* done 是星數、wins 是擊敗次數；雲端合成一份：{0:3, c0:2} 表示第 1 題 3 顆星、擊敗 2 次 */
-/* 第 28 題起和用掉的星星都收在同一個鍵 x 裡：{27: 次數×10＋星數, s: 用掉的星星}，因為資料庫規則最多 60 個鍵 */
+/* 第 28 題起和用掉的星星都收在同一個鍵 x 裡：{27: 次數×10＋星數, s: 用掉的星星, g: 重打多得的星星}，因為資料庫規則最多 60 個鍵 */
 /* tries：每題的答題紀錄，值是 答題次數 × 10000 ＋ 答對次數，雲端收在 t 裡 */
-let spent=0,tries={};
-const pack=(d,w,sp=0,t={})=>{const o={},x={};for(const k in d)if(k<27)o[k]=d[k];for(const k in w)if(k<27)o['c'+k]=w[k];else x[k]=w[k]*10+(d[k]|0);if(sp)x.s=sp;if(Object.keys(x).length)o.x=x;if(Object.keys(t).length)o.t={...t};return o};
-const parse=o=>{const r={done:{},wins:{},spent:Math.max(0,o?.x?.s|0),tries:{}};for(let i=0;i<Q.length;i++){const e=o?.x?.[i]|0||o?.['e'+i]|0,a=i<27?o?.[i]|0:e%10,b=i<27?o?.['c'+i]|0:Math.floor(e/10),t=o?.t?.[i]|0;if(a>0)r.done[i]=Math.min(3,a);if(b>0||a>0)r.wins[i]=Math.max(1,b);if(t>0)r.tries[i]=t}return r};
-const unpack=o=>{({done,wins,spent,tries}=parse(o))};
-/* 可以用的星星＝每隻怪的最佳星數＋重打贏的次數（每次 1 顆）－用掉的 */
-const purse=()=>{let n=-spent;for(const k in done)n+=done[k];for(const k in wins)n+=wins[k]-1;return Math.max(0,n)};
-const stored=()=>{let sp=0;try{sp=+localStorage.getItem('circle-spent'+sfx)||0}catch{}return pack(pull('circle-mon'),pull('circle-wins'),sp,pull('circle-tries'))};unpack(stored());
+let spent=0,gain=0,tries={};
+const pack=(d,w,sp=0,t={},g=0)=>{const o={},x={};for(const k in d)if(k<27)o[k]=d[k];for(const k in w)if(k<27)o['c'+k]=w[k];else x[k]=w[k]*10+(d[k]|0);if(sp)x.s=sp;if(g)x.g=g;if(Object.keys(x).length)o.x=x;if(Object.keys(t).length)o.t={...t};return o};
+const parse=o=>{const r={done:{},wins:{},spent:Math.max(0,o?.x?.s|0),gain:Math.max(0,o?.x?.g|0),tries:{}};for(let i=0;i<Q.length;i++){const e=o?.x?.[i]|0||o?.['e'+i]|0,a=i<27?o?.[i]|0:e%10,b=i<27?o?.['c'+i]|0:Math.floor(e/10),t=o?.t?.[i]|0;if(a>0)r.done[i]=Math.min(3,a);if(b>0||a>0)r.wins[i]=Math.max(1,b);if(t>0)r.tries[i]=t}return r};
+const unpack=o=>{({done,wins,spent,gain,tries}=parse(o))};
+/* 每次獲勝都得到那一場的星星（1～3 顆）。累計＝最佳星數＋重打次數＋gain；前兩項從舊紀錄就算得出來，gain 補上不足的部分 */
+const total=()=>{let n=gain;for(const k in done)n+=done[k];for(const k in wins)n+=wins[k]-1;return n},purse=()=>Math.max(0,total()-spent);
+const stored=()=>{let sp=0,g=0;try{sp=+localStorage.getItem('circle-spent'+sfx)||0;g=+localStorage.getItem('circle-gain'+sfx)||0}catch{}return pack(pull('circle-mon'),pull('circle-wins'),sp,pull('circle-tries'),g)};unpack(stored());
 let mute=false;try{mute=localStorage.getItem('circle-mute')=='1'}catch{}
-const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-wins'+sfx,JSON.stringify(wins));localStorage.setItem('circle-spent'+sfx,spent);localStorage.setItem('circle-tries'+sfx,JSON.stringify(tries));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
+const save=()=>{try{localStorage.setItem('circle-mon'+sfx,JSON.stringify(done));localStorage.setItem('circle-wins'+sfx,JSON.stringify(wins));localStorage.setItem('circle-spent'+sfx,spent);localStorage.setItem('circle-gain'+sfx,gain);localStorage.setItem('circle-tries'+sfx,JSON.stringify(tries));localStorage.setItem('circle-mute',mute?'1':'0')}catch{}};
 let S={v:'home',q:0,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};
 let ac;const beep=(...n)=>{if(mute)return;try{ac=ac||new AudioContext();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
 const anim=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
@@ -474,7 +474,7 @@ const flush=()=>{if(pend.size){const t=part();cloud?.put({t})}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 function home(){S.v='home';flush();fxStop();$('home').hidden=false;$('battle').hidden=true;
  const n=Object.keys(done).length,s=Object.values(done).reduce((a,b)=>a+b,0),i=next();
- $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${s} 顆星，可以用 ${purse()} 顆，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
+ $('prog').textContent=n?`已擊敗 ${n} / ${Q.length} 隻，收集 ${total()} 顆星，可以用 ${purse()} 顆，總共打敗 ${Object.values(wins).reduce((a,b)=>a+b,0)} 次`:`共 ${Q.length} 隻怪獸，可以照順序，也可以自己挑`;
  $('start').textContent=i<0?'全部擊敗！再玩一次':n?'繼續冒險':'出發';
  $('worlds').innerHTML=W.map((w,i)=>`<section class="world" style="background:${w.g[i==3?2:1]}"><div><h2>${w.t}</h2><p>${w.p}</p><div class="cells">${w.q.map(q=>`<button class="cell ${done[q.i]?'done':''}" data-q="${q.i}">${mon(q,!done[q.i])}<span>${q.n}</span><small>${done[q.i]?`擊敗 ${wins[q.i]} 次，${done[q.i]} 顆星`:'第 '+(q.i+1)+' 題'}</small></button>`).join('')}</div></div></section>`).join('')}
 function fight(i,again){const n=wins[i]|0;/* 舊數值的計算紙用不到了 */for(const o of[sheets,marks])for(const k in o)if((k==i||k.startsWith(i+'v'))&&k!=(n?i+'v'+n:String(i)))delete o[k];cancelAnimationFrame(walk);S={v:'battle',q:i,n,k:0,hp:5,miss:0,bad:0,f:null,out:[],ord:null};show();scrollTo(0,0);if(!again)intro()}
@@ -603,11 +603,11 @@ function good(){const q=cq(),s=q.s[S.k];track(1);S.k++;S.bad=0;S.f=null;S.out=[]
 function oops(t){const s=cq().s[S.k];track(0);S.miss++;S.bad++;S.hp--;hud();const wait=counter(cq().w);$('figb').innerHTML=fig(cq(),s.h);
  if(!s.ok&&S.bad>1)t+=`<br>示範：${s.work}`;msg(t,'b');if(S.hp<1){const me=S;me.lock=1;setTimeout(()=>{me.lock=0;if(S==me&&S.v=='battle')$('ko').showModal()},wait);flush()}}
 /* 一打敗就記錄，動畫播到一半離開也算 */
-function score(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;done[q.i]=Math.max(done[q.i]||0,n);wins[q.i]=(wins[q.i]|0)+1;save();cloud?.win(pack({[q.i]:done[q.i]},{[q.i]:wins[q.i]},0,part()))}return n}
+function score(){const q=cq(),n=S.miss==0?3:S.miss<3?2:1;if(!S.won){S.won=1;const t=total()+n;done[q.i]=Math.max(done[q.i]||0,n);wins[q.i]=(wins[q.i]|0)+1;gain+=t-total();save();cloud?.win(pack({[q.i]:done[q.i]},{[q.i]:wins[q.i]},0,part(),gain))}return n}
 function win(){const q=cq(),n=score();hud();$('mon').className='dead';fxStop();cheer();$('figb').innerHTML=fig(q);
  const i=next(),nx=Q[q.i+1]&&!done[q.i+1]?q.i+1:i>=0?i:Q.reduce((a,p)=>p.i!=q.i&&(a<0||wins[p.i]<wins[a])?p.i:a,-1); // 全部擊敗後，找打敗次數最少的
  $('play').hidden=true;$('win').hidden=false;
- $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p><p>${wins[q.i]>1?'重打獲勝，多得 1 顆星星。':''}現在有 ★ ${purse()} 可以換提示。</p>${i<0?`<p><b>${Q.length} 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
+ $('win').innerHTML=`<div id="stars" role="img" aria-label="${n} 顆星">${[1,2,3].map(k=>st(k<=n)).join('')}</div><h2>擊敗${q.n}！</h2><p><b>累計擊敗 ${wins[q.i]} 次</b></p><p>${n==3?'一次都沒答錯，太厲害了。':'完成了！再打一次時數字會不一樣，全部答對可以拿到三顆星。'}</p><p><b>這次得到 ${n} 顆星星！</b>現在有 ★ ${purse()} 可以換提示。</p>${i<0?`<p><b>${Q.length} 隻怪獸全部擊敗了！繼續戰鬥會換新數字。</b></p>`:''}<div class="acts"><button class="go" data-go="${nx}">繼續戰鬥<small>下一隻：${Q[nx].n}</small></button><button class="lite" data-go="-1">回地圖</button><button class="lite" data-go="${q.i}">換數字再打一次</button></div><ul id="log2">${q.s.map(s=>`<li>${line(s)}</li>`).join('')}</ul><div id="tip"><b>這題學到的招式</b><br>${q.k}</div>`;scrollTo(0,0)}
 /* ---------- 算式填空：把算式裡的數字換成空格 ----------
    只留下 3.14、360、分子的 1、比的前項 1 和運算符號。每格 {v 正確的數, l 在等號左邊, ans 答案格}，s.t 是切開的算式 */
 function cloze(s){if(s.B)return s;const x=s.x,e=x.indexOf(' = '),many=(x.match(/×\d/g)||[]).length>1;let p=0;s.B=[];s.t=[];
@@ -678,11 +678,11 @@ function offers(){const s=cq().s[S.k];if(!s)return[];
   const M=left(s);S.at=M.length?M[0]:s.B.findIndex(b=>b.ans);boxes();if(M.length)msg('幫你填好一格了（綠色的格子）。','g');else{charge();msg('算式列好了！再把答案算出來。','g')}};
  if(L.length)return[{c:1,t:'幫我填一格',d:'在算式裡填對一個數字',f:()=>put(1)},...(L.length>2?[{c:2,t:'幫我列好算式',d:'算式全部填好，剩下自己算',f:()=>put(L.length)}]:[])];
  const old=S.paid?.[S.k];return[{c:old?0:1,t:'計算小幫手',d:old?'換過了，可以再看一次':'告訴你怎麼算、答案大概長怎樣',f(){(S.paid??={})[S.k]=1;msg(`這樣算：${nearly(s)}<br>${tease(s)}`,'g')}}]}
-function shop(){const n=purse(),O=offers();$('shopn').innerHTML=`你有 <b>${n} 顆星星</b>可以用。`+(n?'':'打敗怪獸就能得到星星，重打一隻也有 1 顆。');
+function shop(){const n=purse(),O=offers();$('shopn').innerHTML=`你有 <b>${n} 顆星星</b>可以用。`+(n?'':'每次打敗怪獸都能得到 1～3 顆星星，重打也算。');
  $('shopl').innerHTML=O.length?O.map((o,i)=>`<button data-buy="${i}" ${o.c>n?'disabled':''}>${o.t}<small>${o.c>n?`還差 ${o.c-n} 顆星星`:o.d}</small><b>${o.c?`★ ${o.c}`:'免費'}</b></button>`).join(''):'<p>這一步只剩兩個選項了，看看圖再想一想。</p>'}
 /* ---------- 排行榜 ----------
-   分數＝星星數 × 10000 ＋ 打敗總次數，存在 Firestore 的 board，只有登入的學生看得到 */
-const rating=()=>Object.values(done).reduce((a,b)=>a+b,0)*10000+Math.min(9999,Object.values(wins).reduce((a,b)=>a+b,0));
+   分數＝累計星星數（資料庫規則的上限是 999）× 10000 ＋ 打敗總次數，存在 Firestore 的 board，只有登入的學生看得到 */
+const rating=()=>Math.min(999,total())*10000+Math.min(9999,Object.values(wins).reduce((a,b)=>a+b,0));
 /* ---------- 老師：查看學生答題狀況 ----------
    只有老師帳號登入時 roster 才有值；資料庫規則也只准老師帳號讀取全班 */
 let stu=[],stc='',sto=null;
@@ -974,7 +974,7 @@ $('herobg').setAttribute('viewBox','0 0 800 500');$('scbg').setAttribute('viewBo
 $('parade').innerHTML=[Q[2],Q[25],Q[0]].map(q=>mon(q)).join('');
 const boot=d=>{home();if(d&&d.v=='battle'&&Q[d.q]){S={...S,...d,lock:0};show()}};
 /* 登入模組（auth.js）用的接口；Claude 版不載入登入功能 */
-window.circleGame={board:null,get score(){return rating()},get done(){return pack(done,wins,spent,tries)},roster:null,use(id,d,hooks){keep();flush();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
+window.circleGame={board:null,get score(){return rating()},get done(){return pack(done,wins,spent,tries,gain)},roster:null,use(id,d,hooks){keep();flush();sfx=id?':'+id:'';cloud=hooks||null;unpack(d||stored());made=null;sheets=pull('circle-pad');marks=pull('circle-marks4');save();document.querySelectorAll('dialog[open]').forEach(x=>x.id!='login'&&x.close());home();scrollTo(0,0)},cached(id){const o=sfx;sfx=':'+id;const v=stored();sfx=o;return v}};
 if(site)import('./auth.js?v=4').catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,lock:0}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script></body></html>
