@@ -6,7 +6,6 @@ const DOMAIN = '@students.example.com'; // 保留網域，不會寄出任何信
 const TEACHER = '603-26'; // 老師的帳號，可以查看全部學生；要和 firestore.rules 裡的一樣
 const game = window.circleGame;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const session = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
 const flag = { get: id => { try { return localStorage.getItem('circle-dirty:' + id); } catch { return null; } }, set: (id, on) => { try { on ? localStorage.setItem('circle-dirty:' + id, '1') : localStorage.removeItem('circle-dirty:' + id); } catch {} } };
 
 const MESSAGES = {
@@ -45,13 +44,14 @@ function start() {
   const show = el('input', { type: 'checkbox', id: 'lg-show' }), keep = el('input', { type: 'checkbox', id: 'lg-keep' });
   const alertBox = el('div'); alertBox.setAttribute('role', 'alert');
   const go = el('button', { className: 'go', type: 'submit' }), tabIn = el('button', { type: 'button', textContent: '登入' }), tabUp = el('button', { type: 'button', textContent: '註冊' });
-  const note = el('small'), guest = el('button', { type: 'button', className: 'lite', textContent: '先不登入，直接玩' });
+  const note = el('small');
   const form = el('form', { noValidate: true }, el('div', { className: 'two' }, cls, seat), pw, pw2,
-    el('label', { className: 'ck' }, show, '顯示密碼'), el('label', { className: 'ck' }, keep, '這是我自己的裝置，下次自動登入'), alertBox, go, guest, note);
+    el('label', { className: 'ck' }, show, '顯示密碼'), el('label', { className: 'ck' }, keep, '這是我自己的裝置，下次自動登入'), alertBox, go, note);
   const box = el('dialog', { id: 'login' }, el('h2', { textContent: '怪獸討伐記' }), el('div', { className: 'tabs' }, tabIn, tabUp), form);
   box.setAttribute('aria-label', '登入或註冊');
   document.body.append(box);
   box.addEventListener('cancel', e => e.preventDefault());
+  box.addEventListener('close', () => { if (!current) open(); }); // 一定要登入才能玩，用 Esc 或返回鍵關掉也會再打開
 
   const $ = id => document.getElementById(id), acct = $('acct');
   let mode = 'in', busy = false, fb = null, current = null;
@@ -59,19 +59,16 @@ function start() {
     mode = m; tabIn.setAttribute('aria-pressed', m === 'in'); tabUp.setAttribute('aria-pressed', m === 'up');
     pw2.hidden = m === 'in'; $('lg-pw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
     go.textContent = m === 'in' ? '登入' : '註冊並開始'; alertBox.textContent = '';
-    note.textContent = m === 'in' ? '忘記密碼請找老師。沒登入的進度只存在這台裝置。' : '請用自己的班級和座號，每個座號只能註冊一次。不要用其他網站用過的密碼。';
+    note.textContent = m === 'in' ? '第一次來請先按「註冊」。忘記密碼請找老師。' : '請用自己的班級和座號，每個座號只能註冊一次。不要用其他網站用過的密碼。';
   };
-  const setBusy = (b, text) => { busy = b; go.disabled = guest.disabled = tabIn.disabled = tabUp.disabled = b; if (text) go.textContent = text; else go.textContent = mode === 'in' ? '登入' : '註冊並開始'; };
+  const setBusy = (b, text) => { busy = b; go.disabled = tabIn.disabled = tabUp.disabled = b; if (text) go.textContent = text; else go.textContent = mode === 'in' ? '登入' : '註冊並開始'; };
   const open = () => { if (!box.open) box.showModal(); };
   const reset = () => { form.reset(); $('lg-pw').type = $('lg-pw2').type = 'password'; setMode('in'); };
   const bar = (text, label, act, warn) => { const t = el('span', { textContent: text }); if (warn) t.dataset.warn = '1'; acct.replaceChildren(t, el('button', { textContent: label, onclick: act })); acct.hidden = false; };
-  let guesting = false;
   const teach = fn => { game.roster = fn; $('statb').hidden = !fn; if (!fn && $('stat').open) $('stat').close(); };
-  const asGuest = () => { if (guesting) return; guesting = true; current = null; game.board = null; teach(null); game.use('', null, null); bar('訪客模式', '登入或註冊', () => { session.set('circle-guest', ''); guesting = false; reset(); open(); }); };
 
   tabIn.onclick = () => setMode('in'); tabUp.onclick = () => setMode('up');
   show.onchange = () => { $('lg-pw').type = $('lg-pw2').type = show.checked ? 'text' : 'password'; };
-  guest.onclick = () => { session.set('circle-guest', '1'); box.close(); asGuest(); };
 
   let loading = null;
   const load = () => loading ||= Promise.all(['app', 'auth', 'firestore'].map(n => import(`${SDK}firebase-${n}.js`))).then(([A, U, D]) => {
@@ -84,7 +81,7 @@ function start() {
     if (!n || user.email !== id + DOMAIN) { await fb.U.signOut(fb.auth); return; }
     const { D, db } = fb, ref = D.doc(db, 'students', id), local = game.cached(id);
     const label = `${c} 班 ${n} 號`, still = () => current === id;
-    current = id; guesting = false;
+    current = id;
     const status = msg => { if (still()) bar(msg ? `${label}（${msg}）` : label, '登出', leave, !!msg); };
     // done 的鍵是題目序號（從 0 開始），值是 1～3 顆星；c 開頭的鍵是擊敗次數，例如 c0；第 28 題起和用掉的星星收在 x 裡，例如 { 27: 次數×10＋星數, s: 用掉的星星 }；t 是每題的答題紀錄（次數×10000＋答對次數）
     const write = (fn, msg = '還沒存到雲端') => { flag.set(id, true); fn().then(() => { flag.set(id, false); status(''); }, () => status(msg)); };
@@ -115,7 +112,7 @@ function start() {
       if (!cloud || old || flag.get(id)) write(() => D.setDoc(ref, { ...base(), done }));
     } catch (e) { warn = e?.code === 'permission-denied' ? '資料庫規則未設定' : '目前離線'; flag.set(id, true); }
     if (!still()) return;
-    session.set('circle-guest', ''); reset(); box.close(); game.use(id, done, hooks); game.board = board; teach(id === TEACHER ? roster : null); rank(); status(warn);
+    reset(); box.close(); game.use(id, done, hooks); game.board = board; teach(id === TEACHER ? roster : null); rank(); status(warn);
   }
   async function leave() {
     try { await fb.U.signOut(fb.auth); } catch { bar('登出沒有成功，請關掉其他分頁再試', '登出', leave, true); return; }
@@ -146,14 +143,13 @@ function start() {
     fb.U.onAuthStateChanged(fb.auth, user => {
       if (user) { enter(user); return; }
       const was = current; current = null; game.board = null; teach(null);
-      if (session.get('circle-guest')) return asGuest();
       if (was) game.use('', null, null);
       acct.hidden = true; reset(); open();
     });
   }
 
   setMode('in');
-  if (session.get('circle-guest')) asGuest(); else open();
+  open();
   setBusy(true, '連線中…');
   load().then(watch).catch(err => { alertBox.textContent = explain(err); }).finally(() => setBusy(false));
 }
